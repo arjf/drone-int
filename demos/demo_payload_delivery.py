@@ -16,13 +16,13 @@ import time
 import sys
 from typing import Optional
 
-from payload_delivery_env import PayloadDeliveryEnvironment
-from payload import PayloadStatus
+from src.environments.payload_delivery_env import PayloadDeliveryEnvironment
+from src.core.payload import PayloadStatus
 
 # Optional imports for MAPPO (requires PyTorch)
 try:
-    from mappo import MAPPOTrainer
-    from train_mappo_delivery import DeliveryAnalytics
+    from training.mappo import MAPPOTrainer
+    from training.train_mappo_delivery import DeliveryAnalytics
     MAPPO_AVAILABLE = True
 except ImportError:
     print("Warning: PyTorch not found. MAPPO training demo will be skipped.")

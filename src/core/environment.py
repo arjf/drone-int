@@ -1,6 +1,6 @@
 import numpy as np
 from typing import List, Tuple, Optional, Dict
-from drone import Drone
+from .drone import Drone
 
 class Environment3D:
     """

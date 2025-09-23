@@ -25,10 +25,10 @@ import sys
 import time
 from typing import Optional
 
-from drone import Drone
-from environment import Environment3D
-from swarm_environment import SwarmEnvironment
-from visualization import SwarmVisualizer, RealTimeVisualizer
+from src.core.drone import Drone
+from src.core.environment import Environment3D
+from src.environments.swarm_environment import SwarmEnvironment
+from src.core.visualization import SwarmVisualizer, RealTimeVisualizer
 
 def demo_basic_swarm():
     """Demonstrate basic swarm coordination without visualization."""

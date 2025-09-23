@@ -16,14 +16,14 @@ import json
 # Check for PyTorch availability
 try:
     import torch
-    from mappo import MAPPOTrainer
+    from .mappo import MAPPOTrainer
     PYTORCH_AVAILABLE = True
 except ImportError:
     print("PyTorch not found. Please install with: pip install torch torchvision")
     PYTORCH_AVAILABLE = False
 
-from payload_delivery_env import PayloadDeliveryEnvironment
-from payload import PayloadStatus
+from src.environments.payload_delivery_env import PayloadDeliveryEnvironment
+from src.core.payload import PayloadStatus
 
 class SimpleTrainingTracker:
     """simple training progress tracker without GUI dependencies"""

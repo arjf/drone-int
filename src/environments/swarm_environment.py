@@ -2,8 +2,8 @@ import numpy as np
 import gym
 from gym import spaces
 from typing import List, Dict, Tuple, Optional, Any
-from drone import Drone
-from environment import Environment3D
+from ..core.drone import Drone
+from ..core.environment import Environment3D
 
 class SwarmEnvironment(gym.Env):
     """

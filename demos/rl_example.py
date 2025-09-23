@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 from typing import List, Tuple
 import time
 
-from swarm_environment import SwarmEnvironment
+from src.environments.swarm_environment import SwarmEnvironment
 
 class SimplePolicy:
     """

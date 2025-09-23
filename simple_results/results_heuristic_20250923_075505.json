@@ -1,0 +1,27 @@
+{
+  "episode_data": [
+    {
+      "episode": 0,
+      "reward": 6695.435878735624,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 4,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 1,
+      "reward": 6348.479847505087,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 4,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    }
+  ],
+  "best_delivery_rate": 0.0,
+  "best_episode": 0,
+  "total_episodes": 2
+}

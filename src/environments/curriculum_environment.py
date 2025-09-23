@@ -7,7 +7,7 @@ learn more effectively by experiencing success early
 
 import numpy as np
 from typing import Dict, Tuple, Optional
-from payload_delivery_env import PayloadDeliveryEnvironment
+from .payload_delivery_env import PayloadDeliveryEnvironment
 
 class CurriculumConfig:
     """configuration for curriculum learning stages"""

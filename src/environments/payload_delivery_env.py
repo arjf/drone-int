@@ -7,11 +7,11 @@ from matplotlib.animation import FuncAnimation
 import threading
 import time
 
-from drone import Drone
-from environment import Environment3D
-from payload import Payload, PayloadManager, PayloadStatus
-from swarm_environment import SwarmEnvironment
-from visualization import SwarmVisualizer
+from ..core.drone import Drone
+from ..core.environment import Environment3D
+from ..core.payload import Payload, PayloadManager, PayloadStatus
+from .swarm_environment import SwarmEnvironment
+from ..core.visualization import SwarmVisualizer
 
 class PayloadDeliveryEnvironment(SwarmEnvironment):
     """

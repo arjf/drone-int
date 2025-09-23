@@ -7,8 +7,8 @@ This script demonstrates the GPU training capabilities with 4GB VRAM optimizatio
 
 import time
 import torch
-from mappo import GPUManager, MAPPOTrainer
-from payload_delivery_env import PayloadDeliveryEnvironment
+from training.mappo import GPUManager, MAPPOTrainer
+from src.environments.payload_delivery_env import PayloadDeliveryEnvironment
 
 def demo_gpu_detection():
     """Demonstrate GPU detection and memory optimization."""

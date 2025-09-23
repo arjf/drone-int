@@ -2,17 +2,19 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 from mpl_toolkits.mplot3d import Axes3D
-from typing import List, Optional
-from drone import Drone
-from environment import Environment3D
-from swarm_environment import SwarmEnvironment
+from typing import List, Optional, TYPE_CHECKING
+from .drone import Drone
+from .environment import Environment3D
+
+if TYPE_CHECKING:
+    from ..environments.swarm_environment import SwarmEnvironment
 
 class SwarmVisualizer:
     """
     3D visualization for drone swarm simulation using matplotlib.
     """
     
-    def __init__(self, swarm_env: SwarmEnvironment, update_interval: int = 50):
+    def __init__(self, swarm_env: 'SwarmEnvironment', update_interval: int = 50):
         """
         Initialize the visualizer.
         
@@ -216,7 +218,7 @@ class RealTimeVisualizer:
     Real-time visualizer that runs alongside the simulation.
     """
     
-    def __init__(self, swarm_env: SwarmEnvironment):
+    def __init__(self, swarm_env: 'SwarmEnvironment'):
         self.swarm_env = swarm_env
         self.visualizer = SwarmVisualizer(swarm_env)
         self.step_count = 0
@@ -254,6 +256,9 @@ class RealTimeVisualizer:
 
 def create_demo_visualization():
     """Create a demo visualization with a simple swarm."""
+    # import locally to avoid circular import
+    from ..environments.swarm_environment import SwarmEnvironment
+    
     # Create environment
     swarm_env = SwarmEnvironment(num_drones=8, env_bounds=(30, 30, 20))
     

@@ -16,14 +16,14 @@ import json
 # check for PyTorch availability
 try:
     import torch
-    from mappo import MAPPOTrainer
+    from .mappo import MAPPOTrainer
     PYTORCH_AVAILABLE = True
 except ImportError:
     print("PyTorch not found. Please install with: pip install torch torchvision")
     PYTORCH_AVAILABLE = False
 
-from curriculum_environment import CurriculumPayloadEnvironment, CurriculumConfig
-from payload import PayloadStatus
+from src.environments.curriculum_environment import CurriculumPayloadEnvironment, CurriculumConfig
+from src.core.payload import PayloadStatus
 
 def train_with_curriculum(args):
     """train using curriculum learning approach"""

@@ -6,7 +6,7 @@ compares old vs new reward structure to show training improvements
 """
 
 import numpy as np
-from payload_delivery_env import PayloadDeliveryEnvironment
+from src.environments.payload_delivery_env import PayloadDeliveryEnvironment
 
 def test_reward_improvements():
     """demonstrate the reward improvements"""
