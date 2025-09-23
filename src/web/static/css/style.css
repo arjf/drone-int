@@ -8,7 +8,7 @@
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    background: #1f1f1f; /* Match the 3D scene background */
     color: #ffffff;
     overflow: hidden;
 }
@@ -164,7 +164,7 @@ input[type="checkbox"] {
     left: 0;
     right: 0;
     bottom: 0;
-    background: linear-gradient(180deg, #87ceeb 0%, #4682b4 100%);
+    background: #1f1f1f; /* Match the dark theme */
 }
 
 /* Statistics Panel */
@@ -196,6 +196,118 @@ input[type="checkbox"] {
 
 .stat-label {
     color: rgba(255, 255, 255, 0.8);
+}
+
+/* Drone Performance Panel */
+.drone-stats-panel {
+    position: fixed;
+    top: 320px;
+    right: 20px;
+    width: 300px;
+    max-height: calc(100vh - 340px); /* Grow to available screen space */
+    min-height: 200px;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 20px;
+    z-index: 900;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    overflow-y: auto;
+    resize: vertical; /* Allow manual resizing */
+}
+
+.drone-stats-panel h3 {
+    color: #00ccff;
+    margin-bottom: 15px;
+    font-size: 1.1em;
+    border-bottom: 2px solid #00ccff;
+    padding-bottom: 8px;
+}
+
+.overall-stats {
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.drone-list {
+    max-height: calc(100vh - 420px); /* Grow with available space */
+    min-height: 150px;
+    overflow-y: auto;
+    flex-grow: 1; /* Take remaining space */
+}
+
+.drone-item {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 8px;
+    border-left: 4px solid #00ccff;
+    transition: all 0.3s ease;
+}
+
+.drone-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateX(2px);
+}
+
+.drone-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.drone-id {
+    color: #00ccff;
+    font-weight: bold;
+    font-size: 1.1em;
+}
+
+.success-rate {
+    font-size: 0.85em;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(0, 204, 255, 0.2);
+    color: #00ccff;
+    font-weight: bold;
+}
+
+.success-rate.high {
+    background: rgba(0, 255, 0, 0.2);
+    color: #00ff00;
+}
+
+.success-rate.medium {
+    background: rgba(255, 165, 0, 0.2);
+    color: #ffa500;
+}
+
+.success-rate.low {
+    background: rgba(255, 0, 0, 0.2);
+    color: #ff0000;
+}
+
+.drone-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    font-size: 0.85em;
+    color: #cccccc;
+}
+
+.metric {
+    display: flex;
+    justify-content: space-between;
+}
+
+.metric-label {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.metric-value {
+    color: #ffffff;
+    font-weight: bold;
 }
 
 /* Legend */
@@ -279,6 +391,11 @@ input[type="checkbox"] {
         width: 180px;
     }
     
+    .drone-stats-panel {
+        width: 260px;
+        max-height: calc(100vh - 380px);
+    }
+    
     .header h1 {
         font-size: 1.2em;
     }
@@ -301,6 +418,13 @@ input[type="checkbox"] {
         position: relative;
         width: 100%;
         margin-top: 10px;
+    }
+    
+    .drone-stats-panel {
+        position: relative;
+        width: 100%;
+        margin-top: 10px;
+        max-height: 300px;
     }
     
     .legend {

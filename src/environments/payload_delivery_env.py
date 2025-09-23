@@ -21,7 +21,8 @@ class PayloadDeliveryEnvironment(SwarmEnvironment):
     def __init__(self, num_drones: int = 6, env_bounds: Tuple[float, float, float] = (60.0, 60.0, 40.0),
                  max_steps: int = 2000, num_payloads: int = 3, 
                  payload_weight_range: Tuple[float, float] = (0.5, 4.0),
-                 render_mode: Optional[str] = None, enable_realtime_viz: bool = False):
+                 render_mode: Optional[str] = None, enable_realtime_viz: bool = False,
+                 altitude_constraint: bool = True, altitude_weight: float = 0.2):
         """
         Initialize the payload delivery environment.
         
@@ -33,6 +34,8 @@ class PayloadDeliveryEnvironment(SwarmEnvironment):
             payload_weight_range: Range of payload weights (min, max)
             render_mode: Rendering mode
             enable_realtime_viz: Enable real-time visualization during training
+            altitude_constraint: Enable altitude constraint between delivery points
+            altitude_weight: Weight factor for altitude constraint (0.0-1.0)
         """
         super().__init__(num_drones, env_bounds, max_steps, render_mode)
         
@@ -40,6 +43,11 @@ class PayloadDeliveryEnvironment(SwarmEnvironment):
         self.payload_manager = PayloadManager()
         self.num_payloads = num_payloads
         self.payload_weight_range = payload_weight_range
+        
+        # Altitude constraint system
+        self.altitude_constraint = altitude_constraint
+        self.altitude_weight = altitude_weight
+        self.target_altitude = env_bounds[2] * 0.6  # Default to 60% of max height
         
         # Real-time visualization
         self.enable_realtime_viz = enable_realtime_viz
@@ -51,6 +59,18 @@ class PayloadDeliveryEnvironment(SwarmEnvironment):
         self.coordination_attempts = 0
         self.successful_coordinations = 0
         self.pickup_attempts = 0
+        
+        # Per-drone statistics tracking
+        self.drone_stats = {
+            i: {
+                'deliveries': 0,
+                'attempts': 0,
+                'total_delivery_time': 0.0,
+                'current_pickup_time': None,
+                'success_rate': 0.0,
+                'avg_delivery_time': 0.0
+            } for i in range(num_drones)
+        }
         self.successful_pickups = 0
         
         # Enhanced action space to include payload actions
@@ -157,6 +177,12 @@ class PayloadDeliveryEnvironment(SwarmEnvironment):
         for i, drone in enumerate(self.drones):
             if drone.active and i < len(force_actions):
                 external_force = force_actions[i] * 5.0  # Scale forces
+                
+                # Apply altitude constraint if enabled
+                if self.altitude_constraint and drone.is_carrying_payload():
+                    altitude_force = self.apply_altitude_constraint(drone)
+                    external_force += altitude_force
+                
                 drone.apply_force(external_force)
         
         # Handle pickup attempts
@@ -164,6 +190,9 @@ class PayloadDeliveryEnvironment(SwarmEnvironment):
         
         # Handle drop attempts
         self.process_drop_attempts(drop_actions)
+        
+        # Auto-drop when very close to delivery points (help agents learn)
+        self.process_auto_drops()
         
         # Apply automatic swarm behaviors
         self.apply_enhanced_swarm_behaviors()
@@ -178,11 +207,16 @@ class PayloadDeliveryEnvironment(SwarmEnvironment):
         carrier_positions = {drone.id: drone.position for drone in self.drones if drone.active}
         self.payload_manager.update_carried_payloads(carrier_positions, self.current_step)
         
-        # Check for deliveries
-        self.payload_manager.check_deliveries(self.current_step)
+        # Check for deliveries and update drone statistics
+        delivered_payloads = self.payload_manager.check_deliveries(self.current_step)
+        self.update_drone_statistics(delivered_payloads)
+        
+        # Add significant bonus for actual deliveries
+        if delivered_payloads:
+            self.successful_deliveries += len(delivered_payloads)
         
         # Calculate enhanced reward
-        reward = self.calculate_enhanced_reward()
+        reward = self.calculate_enhanced_reward(delivered_payloads)
         
         # Check if episode is done
         done = self.is_episode_done()
@@ -210,18 +244,23 @@ class PayloadDeliveryEnvironment(SwarmEnvironment):
     
     def process_pickup_attempts(self, pickup_actions: np.ndarray):
         """Process drone pickup attempts."""
-        pickup_threshold = 0.5  # Threshold for pickup action
+        pickup_threshold = 0.3  # Lowered from 0.5 for easier pickup attempts
         
         for i, drone in enumerate(self.drones):
             if (drone.active and pickup_actions[i] > pickup_threshold and 
-                not drone.is_carrying_payload()):
+                not drone.is_carrying_payload() and 
+                len(drone.carrying_payload_ids) == 0):  # Ensure not already carrying anything
                 
                 # Find nearby payloads  
                 nearby_payloads = self.payload_manager.get_payloads_near_position(
-                    drone.position, radius=5.0  # increased from 3.0 for better pickup success
+                    drone.position, radius=8.0  # increased from 5.0 for much better pickup success
                 )
                 
                 for payload in nearby_payloads:
+                    # Only try to pickup if payload is waiting and not already being carried
+                    if payload.status != PayloadStatus.WAITING:
+                        continue
+                        
                     self.pickup_attempts += 1
                     
                     # Check if drone can carry this payload alone
@@ -267,7 +306,7 @@ class PayloadDeliveryEnvironment(SwarmEnvironment):
     
     def process_drop_attempts(self, drop_actions: np.ndarray):
         """Process drone drop attempts."""
-        drop_threshold = 0.5
+        drop_threshold = 0.3  # Lowered from 0.5 for easier drops
         
         for i, drone in enumerate(self.drones):
             if (drone.active and drop_actions[i] > drop_threshold and 
@@ -295,6 +334,39 @@ class PayloadDeliveryEnvironment(SwarmEnvironment):
                             # Other drones still carrying, just detach this drone
                             payload.carriers.remove(drone.id)
                             drone.detach_payload(payload_id, payload.get_weight_per_carrier())
+    
+    def process_auto_drops(self):
+        """Auto-drop payloads when very close to delivery points to help agents learn."""
+        for drone in self.drones:
+            if not drone.active or not drone.is_carrying_payload():
+                continue
+                
+            # Check if carrying any payloads near their delivery points
+            for payload_id in drone.carrying_payload_ids:
+                payload = None
+                for p in self.payload_manager.payloads:
+                    if p.id == payload_id:
+                        payload = p
+                        break
+                
+                if payload and payload.status == PayloadStatus.BEING_CARRIED:
+                    # Check if very close to delivery point
+                    distance_to_delivery = np.linalg.norm(drone.position - payload.delivery_position)
+                    if distance_to_delivery < 8.0:  # Much larger delivery zone
+                        # Auto-drop with higher probability to help learning
+                        if np.random.random() < 0.8:  # 80% chance to auto-drop (much higher)
+                            # Check if other drones are also carrying this payload
+                            other_carriers = [cid for cid in payload.carriers if cid != drone.id]
+                            
+                            if not other_carriers:
+                                # Only this drone is carrying it, drop completely
+                                impact_velocity = np.linalg.norm(drone.velocity)
+                                payload.drop(self.current_step, impact_velocity)
+                                drone.detach_payload(payload_id, payload.get_weight_per_carrier())
+                            else:
+                                # Other drones still carrying, just detach this drone
+                                payload.carriers.remove(drone.id)
+                                drone.detach_payload(payload_id, payload.get_weight_per_carrier())
     
     def apply_enhanced_swarm_behaviors(self):
         """Enhanced swarm behaviors including payload coordination."""
@@ -394,7 +466,7 @@ class PayloadDeliveryEnvironment(SwarmEnvironment):
         
         return np.zeros(3)
     
-    def calculate_enhanced_reward(self) -> float:
+    def calculate_enhanced_reward(self, delivered_payloads=None) -> float:
         """Calculate enhanced reward with training-friendly structure."""
         reward = 0.0
         
@@ -405,6 +477,11 @@ class PayloadDeliveryEnvironment(SwarmEnvironment):
         # Payload-specific rewards
         payload_reward = self.payload_manager.get_total_reward()
         reward += payload_reward
+        
+        # Major bonus for actual delivery completion (this is the key!)
+        if delivered_payloads:
+            delivery_bonus = len(delivered_payloads) * 1000.0  # Huge reward for actual deliveries
+            reward += delivery_bonus
         
         # Progress-based shaping rewards
         progress_reward = self.calculate_progress_shaping_reward()
@@ -451,10 +528,14 @@ class PayloadDeliveryEnvironment(SwarmEnvironment):
                             nearest_payload = payload
                 
                 if nearest_payload:
-                    # Reward based on proximity to payload (closer = better)
+                    # Moderate proximity reward to guide agents without inflation
                     max_distance = 50.0  # normalize based on environment size
-                    proximity_reward = max(0, (max_distance - min_distance) / max_distance) * 2.0
+                    proximity_reward = max(0, (max_distance - min_distance) / max_distance) * 2.0  # Reasonable guidance
                     shaping_reward += proximity_reward
+                    
+                    # Small bonus for being very close to payload
+                    if min_distance < 8.0:
+                        shaping_reward += 1.0  # Small bonus for being close
             
             else:
                 # Drone is carrying payload - reward movement toward delivery
@@ -462,14 +543,20 @@ class PayloadDeliveryEnvironment(SwarmEnvironment):
                     if payload.id in drone.carrying_payload_ids:
                         distance_to_delivery = np.linalg.norm(drone.position - payload.delivery_position)
                         max_distance = 50.0
-                        delivery_progress_reward = max(0, (max_distance - distance_to_delivery) / max_distance) * 5.0
+                        delivery_progress_reward = max(0, (max_distance - distance_to_delivery) / max_distance) * 3.0  # Reasonable progress reward
                         shaping_reward += delivery_progress_reward
+                        
+                        # HUGE bonus for being very close to delivery point (encourage dropping!)
+                        if distance_to_delivery < 8.0:
+                            shaping_reward += 50.0  # Massive bonus for being close to delivery
+                        if distance_to_delivery < 5.0:
+                            shaping_reward += 100.0  # Even bigger bonus for being very close
         
         return shaping_reward
     
     def calculate_adaptive_step_penalty(self) -> float:
         """Calculate adaptive step penalty based on current progress."""
-        base_penalty = -0.05  # Much reduced from -0.3
+        base_penalty = -0.01  # Much smaller penalty to not overwhelm rewards
         
         # Reduce penalty if making progress
         progress_factor = 1.0
@@ -477,15 +564,15 @@ class PayloadDeliveryEnvironment(SwarmEnvironment):
         # Less penalty if payloads are being carried
         carried_payloads = sum(1 for p in self.payload_manager.payloads if p.status.value == 'being_carried')
         if carried_payloads > 0:
-            progress_factor = 0.5  # Half penalty when carrying payloads
+            progress_factor = 0.3  # Much less penalty when carrying payloads
         
         # Less penalty if any payload has been picked up this episode
         if self.successful_pickups > 0:
-            progress_factor *= 0.7
-        
-        # Less penalty early in episode to allow exploration
-        if self.current_step < 200:
             progress_factor *= 0.5
+        
+        # Much less penalty early in episode to allow exploration
+        if self.current_step < 500:
+            progress_factor *= 0.2
         
         return base_penalty * progress_factor
     
@@ -613,6 +700,81 @@ class PayloadDeliveryEnvironment(SwarmEnvironment):
             self.viz_running = False
             if self.viz_thread:
                 self.viz_thread.join(timeout=1.0)
+    
+    def apply_altitude_constraint(self, drone: Drone) -> np.ndarray:
+        """Apply altitude constraint force to keep drones at target altitude when carrying payloads."""
+        if not self.altitude_constraint or not drone.is_carrying_payload():
+            return np.zeros(3)
+        
+        current_altitude = drone.position[2]
+        altitude_diff = self.target_altitude - current_altitude
+        
+        # Apply proportional force in Z direction
+        altitude_force = np.array([0.0, 0.0, altitude_diff * self.altitude_weight])
+        
+        return altitude_force
+    
+    def update_drone_statistics(self, delivered_payloads: List):
+        """Update per-drone delivery statistics."""
+        current_time = self.current_step
+        
+        # Track pickup attempts and times
+        for i, drone in enumerate(self.drones):
+            if not drone.active:
+                continue
+                
+            stats = self.drone_stats[i]
+            
+            # Check if drone just picked up a payload
+            if drone.is_carrying_payload() and stats['current_pickup_time'] is None:
+                stats['current_pickup_time'] = current_time
+                stats['attempts'] += 1
+        
+        # Track successful deliveries
+        if delivered_payloads is not None:
+            for payload in delivered_payloads:
+                if hasattr(payload, 'carrier_id') and payload.carrier_id is not None:
+                    drone_id = payload.carrier_id
+                    if drone_id in self.drone_stats:
+                        stats = self.drone_stats[drone_id]
+                        
+                        # Calculate delivery time
+                        if stats['current_pickup_time'] is not None:
+                            delivery_time = current_time - stats['current_pickup_time']
+                            stats['total_delivery_time'] += delivery_time
+                            stats['current_pickup_time'] = None
+                            
+                        stats['deliveries'] += 1
+                        
+                        # Update success rate and average delivery time
+                        if stats['attempts'] > 0:
+                            stats['success_rate'] = stats['deliveries'] / stats['attempts']
+                        if stats['deliveries'] > 0:
+                            stats['avg_delivery_time'] = stats['total_delivery_time'] / stats['deliveries']
+    
+    def get_drone_statistics(self) -> Dict:
+        """Get formatted drone statistics for visualization."""
+        # Ensure all active drones are in the statistics
+        for i, drone in enumerate(self.drones):
+            if i not in self.drone_stats:
+                self.drone_stats[i] = {
+                    'deliveries': 0,
+                    'attempts': 0,
+                    'total_delivery_time': 0.0,
+                    'current_pickup_time': None,
+                    'success_rate': 0.0,
+                    'avg_delivery_time': 0.0
+                }
+        
+        return {
+            'per_drone': self.drone_stats,
+            'total_deliveries': sum(stats['deliveries'] for stats in self.drone_stats.values()),
+            'total_attempts': sum(stats['attempts'] for stats in self.drone_stats.values()),
+            'overall_success_rate': (
+                sum(stats['deliveries'] for stats in self.drone_stats.values()) / 
+                max(1, sum(stats['attempts'] for stats in self.drone_stats.values()))
+            )
+        }
 
 class PayloadDeliveryVisualizer(SwarmVisualizer):
     """Enhanced visualizer for payload delivery missions."""

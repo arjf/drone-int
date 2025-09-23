@@ -47,6 +47,7 @@ class Payload:
         self.carriers = []  # List of drone IDs carrying this payload
         self.pickup_time = None
         self.delivery_time = None
+        self.last_drop_time = 0  # Track when last dropped to prevent immediate re-pickup
         self.drop_count = 0  # Number of times dropped
         self.is_broken = False
         
@@ -64,9 +65,13 @@ class Payload:
             return self.weight
         return self.weight / len(self.carriers)
     
-    def can_be_picked_up_by(self, drone_ids: List[str]) -> bool:
+    def can_be_picked_up_by(self, drone_ids: List[str], current_time: int = 0) -> bool:
         """Check if payload can be picked up by given drones."""
         if self.status != PayloadStatus.WAITING:
+            return False
+        
+        # Prevent immediate re-pickup after drop (cooldown period)
+        if current_time - self.last_drop_time < 10:  # 10 step cooldown
             return False
         
         num_drones = len(drone_ids)
@@ -77,7 +82,7 @@ class Payload:
     
     def pickup(self, drone_ids: List[str], time_step: int):
         """Payload is picked up by drones."""
-        if not self.can_be_picked_up_by(drone_ids):
+        if not self.can_be_picked_up_by(drone_ids, time_step):
             return False
         
         self.carriers = drone_ids.copy()
@@ -108,6 +113,7 @@ class Payload:
             self.delivery_time = time_step
         else:
             self.status = PayloadStatus.WAITING  # Can be picked up again
+            self.last_drop_time = time_step  # Record drop time for cooldown
         
         # Record drop event
         self.carrier_history.append({
@@ -119,7 +125,7 @@ class Payload:
             'broken': self.is_broken
         })
     
-    def is_at_delivery_position(self, tolerance: float = 2.0) -> bool:
+    def is_at_delivery_position(self, tolerance: float = 5.0) -> bool:
         """Check if payload is at delivery position."""
         distance = np.linalg.norm(self.current_position - self.delivery_position)
         return distance <= tolerance
@@ -162,9 +168,9 @@ class Payload:
     def get_reward_components(self) -> Dict[str, float]:
         """Get reward components for this payload."""
         rewards = {
-            'delivery_progress': self.get_delivery_progress() * 10.0,
-            'pickup_bonus': 50.0 if self.status != PayloadStatus.WAITING else 0.0,
-            'delivery_bonus': 200.0 if self.status == PayloadStatus.DELIVERED else 0.0,
+            'delivery_progress': self.get_delivery_progress() * 5.0,  # Reduced from inflated 20.0
+            'pickup_bonus': 25.0 if self.status != PayloadStatus.WAITING else 0.0,  # Reduced from 100.0
+            'delivery_bonus': 200.0 if self.status == PayloadStatus.DELIVERED else 0.0,  # Back to reasonable 200.0
             'drop_penalty': -25.0 * self.drop_count,
             'fragile_penalty': -100.0 if self.is_broken else 0.0,
             'efficiency_bonus': 0.0  # Calculated based on time and carrier count

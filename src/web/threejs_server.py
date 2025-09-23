@@ -94,6 +94,11 @@ class ThreeJSVisualizationServer:
         @self.app.route('/api/environment')
         def get_environment():
             return jsonify(self.get_environment_data())
+        
+        @self.app.route('/static/models/<path:filename>')
+        def serve_models(filename):
+            models_dir = os.path.join(self.get_static_dir(), 'models')
+            return send_from_directory(models_dir, filename)
     
     def setup_socketio_events(self):
         """setup WebSocket event handlers"""
@@ -179,6 +184,24 @@ class ThreeJSVisualizationServer:
                     "status": str(payload.status.value)
                 } for payload in self.swarm_env.payload_manager.payloads
             ]
+        
+        # add drone statistics if available  
+        if hasattr(self.swarm_env, 'get_drone_statistics'):
+            stats = self.swarm_env.get_drone_statistics()
+            
+            # Map drone indices to actual drone IDs for consistency
+            if scene_data["drones"]:
+                drone_id_mapping = {i: drone["id"] for i, drone in enumerate(scene_data["drones"])}
+                
+                # Update per_drone stats with actual drone IDs
+                mapped_per_drone = {}
+                for idx, drone_stats in stats["per_drone"].items():
+                    actual_id = drone_id_mapping.get(idx, str(idx))
+                    mapped_per_drone[actual_id] = drone_stats
+                
+                stats["per_drone"] = mapped_per_drone
+            
+            scene_data["drone_statistics"] = stats
         
         # ensure entire scene data is JSON-safe
         return json_safe_convert(scene_data)
