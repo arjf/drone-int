@@ -38,6 +38,12 @@ class Drone:
         self.battery = 100.0  # Percentage
         self.battery_drain_rate = 0.1  # Per time step
         
+        # Payload carrying capabilities
+        self.max_payload_weight = 2.0  # Maximum weight this drone can carry
+        self.carrying_payload_ids = []  # List of payload IDs being carried
+        self.payload_attachment_positions = {}  # Relative positions of payloads
+        self.carrying_capacity_used = 0.0  # Current weight being carried
+        
     def apply_force(self, force: np.ndarray):
         """Apply a force to the drone (F = ma)."""
         self.acceleration = force / self.mass
@@ -55,16 +61,20 @@ class Drone:
         # Update velocity
         self.velocity += self.acceleration * dt
         
+        # Adjust max speed based on payload weight
+        effective_max_speed = self.max_speed * (1.0 - 0.3 * self.carrying_capacity_used / self.max_payload_weight)
+        
         # Limit velocity
         velocity_magnitude = np.linalg.norm(self.velocity)
-        if velocity_magnitude > self.max_speed:
-            self.velocity = self.velocity / velocity_magnitude * self.max_speed
+        if velocity_magnitude > effective_max_speed:
+            self.velocity = self.velocity / velocity_magnitude * effective_max_speed
         
         # Update position
         self.position += self.velocity * dt
         
-        # Update battery
-        self.battery -= self.battery_drain_rate * dt
+        # Update battery (carrying payload increases drain)
+        payload_drain_factor = 1.0 + 0.5 * self.carrying_capacity_used / self.max_payload_weight
+        self.battery -= self.battery_drain_rate * payload_drain_factor * dt
         if self.battery <= 0:
             self.battery = 0
             self.active = False
@@ -158,6 +168,60 @@ class Drone:
         average_velocity /= len(self.neighbors)
         return (average_velocity - self.velocity) * 0.5
     
+    def can_carry_payload(self, payload_weight: float) -> bool:
+        """Check if drone can carry additional payload weight."""
+        return (self.carrying_capacity_used + payload_weight) <= self.max_payload_weight and self.active
+    
+    def attach_payload(self, payload_id: str, payload_weight: float) -> bool:
+        """Attach a payload to this drone."""
+        if not self.can_carry_payload(payload_weight):
+            return False
+        
+        self.carrying_payload_ids.append(payload_id)
+        self.carrying_capacity_used += payload_weight
+        
+        # Store relative attachment position
+        self.payload_attachment_positions[payload_id] = np.array([0, 0, -1.0])  # Below drone
+        
+        return True
+    
+    def detach_payload(self, payload_id: str, payload_weight: float):
+        """Detach a payload from this drone."""
+        if payload_id in self.carrying_payload_ids:
+            self.carrying_payload_ids.remove(payload_id)
+            self.carrying_capacity_used = max(0.0, self.carrying_capacity_used - payload_weight)
+            
+            if payload_id in self.payload_attachment_positions:
+                del self.payload_attachment_positions[payload_id]
+    
+    def get_payload_position(self, payload_id: str) -> Optional[np.ndarray]:
+        """Get world position of attached payload."""
+        if payload_id not in self.payload_attachment_positions:
+            return None
+        
+        relative_pos = self.payload_attachment_positions[payload_id]
+        return self.position + relative_pos
+    
+    def is_carrying_payload(self) -> bool:
+        """Check if drone is currently carrying any payload."""
+        return len(self.carrying_payload_ids) > 0
+    
+    def get_carrying_capacity_ratio(self) -> float:
+        """Get ratio of current weight to max capacity."""
+        return self.carrying_capacity_used / self.max_payload_weight if self.max_payload_weight > 0 else 0.0
+    
+    def can_coordinate_with(self, other_drone: 'Drone', payload_weight: float) -> bool:
+        """Check if this drone can coordinate with another to carry a payload."""
+        if not self.active or not other_drone.active:
+            return False
+        
+        distance = self.get_distance_to(other_drone)
+        coordination_range = 5.0  # Maximum distance for coordination
+        
+        return (distance <= coordination_range and 
+                self.can_carry_payload(payload_weight / 2) and 
+                other_drone.can_carry_payload(payload_weight / 2))
+
     def get_state(self) -> np.ndarray:
         """Get current state as a numpy array for RL."""
         state = np.concatenate([
@@ -165,6 +229,9 @@ class Drone:
             self.velocity,
             [self.battery / 100.0],  # Normalized battery level
             [len(self.neighbors)],   # Number of neighbors
+            [self.carrying_capacity_used],  # Current payload weight
+            [self.get_carrying_capacity_ratio()],  # Capacity ratio
+            [float(self.is_carrying_payload())],  # Whether carrying payload
         ])
         
         # Add relative positions of up to 5 nearest neighbors
