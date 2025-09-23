@@ -1,0 +1,179 @@
+import numpy as np
+from typing import List, Dict, Tuple, Optional
+import uuid
+
+class Drone:
+    """
+    A simple drone class with 3D physics and communication capabilities.
+    """
+    
+    def __init__(self, position: np.ndarray, max_speed: float = 5.0, 
+                 max_acceleration: float = 2.0, communication_range: float = 10.0):
+        """
+        Initialize a drone.
+        
+        Args:
+            position: Initial 3D position [x, y, z]
+            max_speed: Maximum velocity magnitude
+            max_acceleration: Maximum acceleration magnitude
+            communication_range: Range for drone-to-drone communication
+        """
+        self.id = str(uuid.uuid4())[:8]  # Unique identifier
+        self.position = np.array(position, dtype=float)
+        self.velocity = np.zeros(3, dtype=float)
+        self.acceleration = np.zeros(3, dtype=float)
+        
+        # Physical constraints
+        self.max_speed = max_speed
+        self.max_acceleration = max_acceleration
+        self.mass = 1.0  # kg
+        
+        # Communication
+        self.communication_range = communication_range
+        self.messages = []  # Received messages
+        self.neighbors = []  # Nearby drones
+        
+        # State tracking
+        self.active = True
+        self.battery = 100.0  # Percentage
+        self.battery_drain_rate = 0.1  # Per time step
+        
+    def apply_force(self, force: np.ndarray):
+        """Apply a force to the drone (F = ma)."""
+        self.acceleration = force / self.mass
+        
+        # Limit acceleration
+        acc_magnitude = np.linalg.norm(self.acceleration)
+        if acc_magnitude > self.max_acceleration:
+            self.acceleration = self.acceleration / acc_magnitude * self.max_acceleration
+    
+    def update_physics(self, dt: float = 0.1):
+        """Update drone position and velocity using simple Euler integration."""
+        if not self.active:
+            return
+            
+        # Update velocity
+        self.velocity += self.acceleration * dt
+        
+        # Limit velocity
+        velocity_magnitude = np.linalg.norm(self.velocity)
+        if velocity_magnitude > self.max_speed:
+            self.velocity = self.velocity / velocity_magnitude * self.max_speed
+        
+        # Update position
+        self.position += self.velocity * dt
+        
+        # Update battery
+        self.battery -= self.battery_drain_rate * dt
+        if self.battery <= 0:
+            self.battery = 0
+            self.active = False
+        
+        # Add some air resistance
+        air_resistance = -0.1 * self.velocity
+        self.apply_force(air_resistance)
+    
+    def get_distance_to(self, other_drone: 'Drone') -> float:
+        """Calculate distance to another drone."""
+        return np.linalg.norm(self.position - other_drone.position)
+    
+    def can_communicate_with(self, other_drone: 'Drone') -> bool:
+        """Check if this drone can communicate with another drone."""
+        return self.get_distance_to(other_drone) <= self.communication_range
+    
+    def send_message(self, target_drone: 'Drone', message: Dict):
+        """Send a message to another drone if in range."""
+        if self.can_communicate_with(target_drone):
+            message['sender_id'] = self.id
+            message['sender_position'] = self.position.copy()
+            target_drone.receive_message(message)
+            return True
+        return False
+    
+    def receive_message(self, message: Dict):
+        """Receive a message from another drone."""
+        self.messages.append(message)
+    
+    def broadcast_message(self, drones: List['Drone'], message: Dict):
+        """Broadcast a message to all drones in communication range."""
+        for drone in drones:
+            if drone.id != self.id and self.can_communicate_with(drone):
+                self.send_message(drone, message.copy())
+    
+    def update_neighbors(self, all_drones: List['Drone']):
+        """Update list of neighboring drones."""
+        self.neighbors = []
+        for drone in all_drones:
+            if drone.id != self.id and self.can_communicate_with(drone):
+                self.neighbors.append(drone)
+    
+    def get_local_swarm_center(self) -> np.ndarray:
+        """Calculate the center of mass of nearby drones."""
+        if not self.neighbors:
+            return self.position
+        
+        total_position = self.position.copy()
+        for neighbor in self.neighbors:
+            total_position += neighbor.position
+        
+        return total_position / (len(self.neighbors) + 1)
+    
+    def get_separation_force(self, separation_distance: float = 2.0) -> np.ndarray:
+        """Calculate separation force to avoid collisions with nearby drones."""
+        separation_force = np.zeros(3)
+        
+        for neighbor in self.neighbors:
+            distance = self.get_distance_to(neighbor)
+            if distance < separation_distance and distance > 0:
+                # Repulsive force inversely proportional to distance
+                direction = (self.position - neighbor.position) / distance
+                force_magnitude = (separation_distance - distance) / separation_distance
+                separation_force += direction * force_magnitude
+        
+        return separation_force
+    
+    def get_cohesion_force(self) -> np.ndarray:
+        """Calculate cohesion force to stay close to swarm center."""
+        if not self.neighbors:
+            return np.zeros(3)
+        
+        swarm_center = self.get_local_swarm_center()
+        direction = swarm_center - self.position
+        distance = np.linalg.norm(direction)
+        
+        if distance > 0:
+            return direction / distance * min(distance / 10.0, 1.0)
+        
+        return np.zeros(3)
+    
+    def get_alignment_force(self) -> np.ndarray:
+        """Calculate alignment force to match average velocity of neighbors."""
+        if not self.neighbors:
+            return np.zeros(3)
+        
+        average_velocity = np.zeros(3)
+        for neighbor in self.neighbors:
+            average_velocity += neighbor.velocity
+        
+        average_velocity /= len(self.neighbors)
+        return (average_velocity - self.velocity) * 0.5
+    
+    def get_state(self) -> np.ndarray:
+        """Get current state as a numpy array for RL."""
+        state = np.concatenate([
+            self.position,
+            self.velocity,
+            [self.battery / 100.0],  # Normalized battery level
+            [len(self.neighbors)],   # Number of neighbors
+        ])
+        
+        # Add relative positions of up to 5 nearest neighbors
+        neighbor_positions = np.zeros(15)  # 5 neighbors * 3 coordinates
+        for i, neighbor in enumerate(self.neighbors[:5]):
+            relative_pos = neighbor.position - self.position
+            neighbor_positions[i*3:(i+1)*3] = relative_pos
+        
+        return np.concatenate([state, neighbor_positions])
+    
+    def __repr__(self):
+        return f"Drone({self.id}, pos={self.position}, active={self.active})"
