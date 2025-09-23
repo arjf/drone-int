@@ -152,9 +152,9 @@ def simple_heuristic_training(env: PayloadDeliveryEnvironment, num_episodes: int
     return tracker
 
 def mappo_training(env: PayloadDeliveryEnvironment, num_episodes: int = 200, 
-                  device: str = 'cpu'):
-    """MAPPO training without GUI complications."""
-    print("Starting MAPPO training...")
+                  device: str = 'auto', max_memory_gb: float = 3.5):
+    """MAPPO training with GPU optimization."""
+    print("Starting GPU-optimized MAPPO training...")
     
     # Create trainer
     trainer = MAPPOTrainer(
@@ -163,7 +163,9 @@ def mappo_training(env: PayloadDeliveryEnvironment, num_episodes: int = 200,
         action_dim=env.action_space.shape[1],
         num_agents=env.num_drones,
         lr=3e-4,
-        device=device
+        device=device,
+        max_memory_gb=max_memory_gb,
+        hidden_dim=128  # Memory-efficient default
     )
     
     tracker = SimpleTrainingTracker()
@@ -204,7 +206,8 @@ def main():
     parser.add_argument('--num_payloads', type=int, default=4, help='Number of payloads')
     parser.add_argument('--max_weight', type=float, default=5.0, help='Max payload weight')
     parser.add_argument('--env_size', type=float, default=60.0, help='Environment size')
-    parser.add_argument('--device', type=str, default='cpu', help='Device for training')
+    parser.add_argument('--device', type=str, default='auto', help='Device for training (auto/cuda/cpu)')
+    parser.add_argument('--max_memory', type=float, default=3.5, help='Max GPU memory to use (GB)')
     parser.add_argument('--save_dir', type=str, default='./simple_results', 
                        help='Directory to save results')
     
@@ -223,6 +226,9 @@ def main():
     print(f"Payloads: {args.num_payloads}")
     print(f"Max weight: {args.max_weight}kg")
     print(f"Environment: {args.env_size}m³")
+    print(f"Device: {args.device}")
+    if args.mode == 'mappo':
+        print(f"Max GPU memory: {args.max_memory}GB")
     print()
     
     # Create results directory
@@ -251,7 +257,7 @@ def main():
         tracker = simple_heuristic_training(env, args.episodes)
         trainer = None
     else:
-        trainer, tracker = mappo_training(env, args.episodes, args.device)
+        trainer, tracker = mappo_training(env, args.episodes, args.device, args.max_memory)
     
     training_time = time.time() - start_time
     

@@ -275,8 +275,10 @@ def main():
     parser.add_argument('--env_size', type=float, default=60.0, help='Environment size')
     parser.add_argument('--max_weight', type=float, default=5.0, help='Maximum payload weight')
     parser.add_argument('--visualize', action='store_true', help='Enable real-time visualization')
-    parser.add_argument('--device', type=str, default='cpu', help='Training device (cpu/cuda)')
+    parser.add_argument('--device', type=str, default='auto', help='Training device (auto/cuda/cpu)')
     parser.add_argument('--lr', type=float, default=3e-4, help='Learning rate')
+    parser.add_argument('--max_memory', type=float, default=3.5, help='Max GPU memory to use (GB)')
+    parser.add_argument('--hidden_dim', type=int, default=128, help='Hidden layer dimension')
     parser.add_argument('--save_dir', type=str, default='./mappo_results', help='Directory to save results')
     
     args = parser.parse_args()
@@ -295,6 +297,8 @@ def main():
     print(f"  Max payload weight: {args.max_weight}kg")
     print(f"  Real-time visualization: {args.visualize}")
     print(f"  Device: {args.device}")
+    print(f"  Max GPU memory: {args.max_memory}GB")
+    print(f"  Hidden dimension: {args.hidden_dim}")
     print(f"  Results directory: {args.save_dir}")
     print()
     
@@ -328,15 +332,17 @@ def main():
     print(f"  Action space: {action_shape}")
     print()
     
-    # Create MAPPO trainer
-    print("Initializing MAPPO trainer...")
+    # Create MAPPO trainer with GPU optimization
+    print("Initializing GPU-optimized MAPPO trainer...")
     trainer = MAPPOTrainer(
         env=env,
         state_dim=obs_shape[1],  # State dimension per agent
         action_dim=action_shape[1],  # Action dimension per agent
         num_agents=args.num_drones,
         lr=args.lr,
-        device=args.device
+        device=args.device,
+        max_memory_gb=args.max_memory,
+        hidden_dim=args.hidden_dim
     )
     
     # Create analytics

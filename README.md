@@ -20,6 +20,7 @@ A comprehensive Python implementation for drone swarm simulation with 3D environ
 
 ### Advanced Reinforcement Learning
 - **MAPPO Integration**: Multi-Agent Proximal Policy Optimization for coordinated learning
+- **GPU Support**: CUDA acceleration with 4GB VRAM optimization and automatic memory management
 - **Real-time Training Visualization**: Live 3D visualization during RL training
 - **Delivery Analytics**: Comprehensive tracking and visualization of delivery performance
 - **Multi-objective Rewards**: Balanced rewards for delivery success, coordination, and efficiency
@@ -84,11 +85,29 @@ python train_mappo_delivery.py --num_drones 8 --num_payloads 5 --episodes 1000 -
 # MAPPO training (if PyTorch available)
 python train_simple.py --mode mappo --episodes 200
 
+# GPU training with automatic optimization
+python train_simple.py --mode mappo --device auto --episodes 200
+
+# Conservative GPU training for 4GB VRAM
+python train_simple.py --mode mappo --device cuda --max_memory 3.0 --episodes 200
+
 # Heuristic baseline (no dependencies)
 python train_simple.py --mode heuristic --episodes 100
 
 # Custom simple training
 python train_simple.py --mode mappo --num_drones 6 --num_payloads 4 --episodes 300
+```
+
+#### GPU Support & 4GB VRAM Optimization
+```bash
+# Test GPU capabilities
+python gpu_demo.py
+
+# GPU training with memory monitoring
+python train_mappo_delivery.py --device cuda --max_memory 3.5 --episodes 500
+
+# Automatic device selection and optimization
+python train_mappo_delivery.py --device auto --episodes 300
 ```
 
 ## Basic Usage
@@ -172,6 +191,37 @@ print(f"Average delivery rate: {np.mean(delivery_rates):.2f}")
 # Plot training progress
 trainer.plot_training_progress()
 ```
+
+### GPU Training (4GB VRAM Optimized)
+
+The implementation includes comprehensive GPU support with automatic optimization for limited VRAM:
+
+```python
+from mappo import GPUManager, MAPPOTrainer
+
+# Automatic device selection with memory optimization
+trainer = MAPPOTrainer(
+    env=env,
+    state_dim=env.observation_space.shape[1],
+    action_dim=env.action_space.shape[1], 
+    num_agents=env.num_drones,
+    device='auto',  # Automatically selects best device
+    max_memory_gb=3.5,  # Conservative for 4GB VRAM
+    hidden_dim=128  # Memory-efficient model size
+)
+
+# Train with automatic batch size optimization
+trainer.train(num_episodes=200)
+
+# GPU memory is automatically monitored and optimized
+```
+
+#### GPU Features:
+- **Automatic VRAM Detection**: Detects available GPU memory and enables optimizations
+- **Memory Management**: Automatic cache clearing and memory monitoring
+- **Batch Size Optimization**: Dynamic batch size adjustment for available memory
+- **Fallback Support**: Automatic CPU fallback if GPU memory insufficient
+- **4GB VRAM Optimization**: Specifically optimized for RTX 3050/3060 4GB cards
 
 ### Adding Obstacles and Targets
 
@@ -354,6 +404,7 @@ env.env_3d.wind = np.array([2.0, 0.0, 0.0])  # Wind in X direction
 - `demo_payload_delivery.py`: Payload delivery demonstrations and coordination examples
 - `train_mappo_delivery.py`: Full MAPPO training pipeline with analytics
 - `train_simple.py`: Simple training without GUI dependencies
+- `gpu_demo.py`: GPU capabilities demonstration and performance testing
 - `rl_example.py`: Simple reinforcement learning example
 - `install_pytorch.py`: PyTorch installation helper
 
@@ -398,6 +449,26 @@ This is a harmless warning from OpenAI Gym. It doesn't affect functionality.
 - Reduce number of drones: `--num_drones 4`
 - Use CPU training: `--device cpu`
 
+#### 7. GPU Out of Memory Errors
+**Solution**: The system automatically handles this, but you can also:
+```bash
+# Use conservative memory settings
+python train_simple.py --mode mappo --device cuda --max_memory 2.5
+
+# Test GPU capabilities first
+python gpu_demo.py
+
+# Force CPU if needed
+python train_simple.py --mode mappo --device cpu
+```
+
+#### 8. GPU Not Detected
+Check CUDA installation:
+```bash
+python -c "import torch; print(f'CUDA available: {torch.cuda.is_available()}')"
+```
+If false, the system will automatically use CPU training.
+
 ## Dependencies
 
 - `numpy>=1.21.0`: Numerical computations
@@ -406,6 +477,7 @@ This is a harmless warning from OpenAI Gym. It doesn't affect functionality.
 - `scipy>=1.7.0`: Additional mathematical functions
 - `torch>=1.12.0`: PyTorch for MAPPO implementation (optional)
 - `torchvision>=0.13.0`: PyTorch vision utilities (optional)
+- `psutil>=5.8.0`: System and GPU memory monitoring
 
 ## Contributing
 
