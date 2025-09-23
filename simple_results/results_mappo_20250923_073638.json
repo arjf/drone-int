@@ -1,0 +1,37 @@
+{
+  "episode_data": [
+    {
+      "episode": 0,
+      "reward": 9249.802844182414,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 2,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 1,
+      "reward": 6473.476083688585,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 2,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 2,
+      "reward": 4750.021440763409,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 2,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    }
+  ],
+  "best_delivery_rate": 0.0,
+  "best_episode": 0,
+  "total_episodes": 3
+}

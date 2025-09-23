@@ -240,8 +240,8 @@ class SwarmEnvironment(gym.Env):
         total_battery = sum(drone.battery for drone in self.drones)
         reward += (total_battery / (self.num_drones * 100.0)) * 5.0
         
-        # Small step penalty to encourage efficiency
-        reward -= 0.1
+        # Very small step penalty to encourage efficiency
+        reward -= 0.02
         
         return reward
     

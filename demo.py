@@ -163,7 +163,7 @@ def demo_rl_interface():
             break
     
     print(f"Episode reward: {episode_reward:.2f}")
-    print("RL interface working correctly! ✅")
+    print("RL interface working correctly!")
     print()
 
 def demo_interactive_visualization():
@@ -252,12 +252,12 @@ def demo_communication():
         for msg in drone.messages[:2]:  # Show first 2 messages
             print(f"  - From drone {msg['sender_id']}: {msg['type']}")
     
-    print("Communication system working correctly! ✅")
+    print("Communication system working correctly!")
     print()
 
 def main():
     """Main demo function."""
-    print("🚁 Drone Swarm Simulation Demo 🚁")
+    print("Drone Swarm Simulation Demo")
     print("=" * 50)
     
     # Check command line arguments
@@ -278,7 +278,7 @@ def main():
     if demo_type in ['visual', 'all']:
         demo_interactive_visualization()
     
-    print("🎉 All demos completed successfully!")
+    print("All demos completed successfully!")
     print("\nTo run individual demos:")
     print("  python demo.py basic       - Basic swarm coordination")
     print("  python demo.py targets     - Target reaching mission")

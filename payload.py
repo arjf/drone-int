@@ -269,7 +269,7 @@ class PayloadManager:
         return payload
     
     def get_payloads_near_position(self, position: np.ndarray, 
-                                  radius: float = 3.0) -> List[Payload]:
+                                  radius: float = 5.0) -> List[Payload]:
         """Get payloads near a given position."""
         nearby_payloads = []
         for payload in self.payloads:

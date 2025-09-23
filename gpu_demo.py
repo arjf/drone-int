@@ -12,7 +12,7 @@ from payload_delivery_env import PayloadDeliveryEnvironment
 
 def demo_gpu_detection():
     """Demonstrate GPU detection and memory optimization."""
-    print("🚀 GPU Detection and Optimization Demo 🚀")
+    print("GPU Detection and Optimization Demo")
     print("=" * 50)
     
     # Test different device modes
@@ -102,15 +102,15 @@ def demo_memory_efficient_training():
             
         except RuntimeError as e:
             if "out of memory" in str(e):
-                print(f"  ❌ Out of memory with {memory_limit}GB limit")
+                print(f"  out of memory with {memory_limit}GB limit")
             else:
-                print(f"  ❌ Error: {e}")
+                print(f"  error: {e}")
         except Exception as e:
-            print(f"  ❌ Unexpected error: {e}")
+            print(f"  unexpected error: {e}")
 
 def demo_batch_size_optimization():
     """Demonstrate automatic batch size optimization."""
-    print("\n📊 Batch Size Optimization Demo 📊")
+    print("\nBatch Size Optimization Demo")
     print("=" * 50)
     
     gpu_manager = GPUManager('auto', max_memory_gb=3.5)
@@ -180,7 +180,7 @@ def demo_performance_comparison():
             print(f"  Total time: {setup_time + train_time:.2f}s")
             
         except Exception as e:
-            print(f"  ❌ Error with {device}: {e}")
+            print(f"  error with {device}: {e}")
     
     # Compare results
     if len(results) > 1:
@@ -189,28 +189,28 @@ def demo_performance_comparison():
         
         if cpu_time > 0 and gpu_time > 0:
             speedup = cpu_time / gpu_time
-            print(f"\n🏆 GPU Speedup: {speedup:.2f}x faster than CPU")
+            print(f"\nGPU Speedup: {speedup:.2f}x faster than CPU")
         else:
-            print("\n⚠️  Cannot compare - incomplete results")
+            print("\nwarning: cannot compare - incomplete results")
 
 def main():
     """Run all GPU demonstrations."""
-    print("🚁 GPU-Enabled Drone Swarm Training Demonstration 🚁")
+    print("GPU-Enabled Drone Swarm Training Demonstration")
     print("=" * 70)
     
     # Check if CUDA is available
     if torch.cuda.is_available():
         gpu_name = torch.cuda.get_device_name(0)
         gpu_memory = torch.cuda.get_device_properties(0).total_memory / 1e9
-        print(f"🎮 GPU Detected: {gpu_name}")
-        print(f"💾 GPU Memory: {gpu_memory:.1f}GB")
+        print(f"GPU detected: {gpu_name}")
+        print(f"GPU memory: {gpu_memory:.1f}GB")
         
         if gpu_memory <= 4.5:
-            print("🔧 Limited VRAM detected - memory optimizations will be enabled")
+            print("limited VRAM detected - memory optimizations will be enabled")
         
         print()
     else:
-        print("⚠️  No CUDA GPU detected - CPU training only")
+        print("warning: no CUDA GPU detected - CPU training only")
         print()
     
     try:
@@ -220,10 +220,10 @@ def main():
         demo_memory_efficient_training()
         demo_performance_comparison()
         
-        print("\n🎉 All GPU demonstrations completed successfully!")
+        print("\nAll GPU demonstrations completed successfully!")
         
         # Provide usage examples
-        print("\n📖 Usage Examples:")
+        print("\nUsage Examples:")
         print("  # GPU training with automatic optimization")
         print("  python train_simple.py --mode mappo --device auto --episodes 100")
         print()
@@ -234,7 +234,7 @@ def main():
         print("  python train_mappo_delivery.py --device cuda --max_memory 3.5 --episodes 300")
         
     except Exception as e:
-        print(f"\n❌ Demo failed: {e}")
+        print(f"\ndemo failed: {e}")
         print("This might be due to missing dependencies or GPU issues.")
 
 if __name__ == "__main__":

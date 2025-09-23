@@ -216,9 +216,9 @@ class PayloadDeliveryEnvironment(SwarmEnvironment):
             if (drone.active and pickup_actions[i] > pickup_threshold and 
                 not drone.is_carrying_payload()):
                 
-                # Find nearby payloads
+                # Find nearby payloads  
                 nearby_payloads = self.payload_manager.get_payloads_near_position(
-                    drone.position, radius=3.0
+                    drone.position, radius=5.0  # increased from 3.0 for better pickup success
                 )
                 
                 for payload in nearby_payloads:
@@ -395,16 +395,20 @@ class PayloadDeliveryEnvironment(SwarmEnvironment):
         return np.zeros(3)
     
     def calculate_enhanced_reward(self) -> float:
-        """Calculate enhanced reward including payload delivery."""
+        """Calculate enhanced reward with training-friendly structure."""
         reward = 0.0
         
-        # Base swarm reward
+        # Base swarm reward (reduced weight)
         base_reward = super().calculate_reward()
-        reward += base_reward * 0.3  # Reduce weight of base reward
+        reward += base_reward * 0.1  # Further reduced weight
         
         # Payload-specific rewards
         payload_reward = self.payload_manager.get_total_reward()
         reward += payload_reward
+        
+        # Progress-based shaping rewards
+        progress_reward = self.calculate_progress_shaping_reward()
+        reward += progress_reward
         
         # Coordination bonuses
         if self.coordination_attempts > 0:
@@ -419,10 +423,71 @@ class PayloadDeliveryEnvironment(SwarmEnvironment):
             utilization_bonus = (carrying_drones / active_drones) * 10.0
             reward += utilization_bonus
         
-        # Time penalty for urgency
-        reward -= 0.2  # Slightly higher time penalty
+        # Adaptive step penalty (much smaller and context-aware)
+        step_penalty = self.calculate_adaptive_step_penalty()
+        reward += step_penalty
         
         return reward
+    
+    def calculate_progress_shaping_reward(self) -> float:
+        """Calculate shaping rewards for progress toward objectives."""
+        shaping_reward = 0.0
+        
+        # Reward drones for moving toward payloads
+        for drone in self.drones:
+            if not drone.active:
+                continue
+                
+            if not drone.is_carrying_payload():
+                # Find nearest waiting payload
+                nearest_payload = None
+                min_distance = float('inf')
+                
+                for payload in self.payload_manager.payloads:
+                    if payload.status.value == 'waiting':
+                        distance = np.linalg.norm(drone.position - payload.pickup_position)
+                        if distance < min_distance:
+                            min_distance = distance
+                            nearest_payload = payload
+                
+                if nearest_payload:
+                    # Reward based on proximity to payload (closer = better)
+                    max_distance = 50.0  # normalize based on environment size
+                    proximity_reward = max(0, (max_distance - min_distance) / max_distance) * 2.0
+                    shaping_reward += proximity_reward
+            
+            else:
+                # Drone is carrying payload - reward movement toward delivery
+                for payload in self.payload_manager.payloads:
+                    if payload.id in drone.carrying_payload_ids:
+                        distance_to_delivery = np.linalg.norm(drone.position - payload.delivery_position)
+                        max_distance = 50.0
+                        delivery_progress_reward = max(0, (max_distance - distance_to_delivery) / max_distance) * 5.0
+                        shaping_reward += delivery_progress_reward
+        
+        return shaping_reward
+    
+    def calculate_adaptive_step_penalty(self) -> float:
+        """Calculate adaptive step penalty based on current progress."""
+        base_penalty = -0.05  # Much reduced from -0.3
+        
+        # Reduce penalty if making progress
+        progress_factor = 1.0
+        
+        # Less penalty if payloads are being carried
+        carried_payloads = sum(1 for p in self.payload_manager.payloads if p.status.value == 'being_carried')
+        if carried_payloads > 0:
+            progress_factor = 0.5  # Half penalty when carrying payloads
+        
+        # Less penalty if any payload has been picked up this episode
+        if self.successful_pickups > 0:
+            progress_factor *= 0.7
+        
+        # Less penalty early in episode to allow exploration
+        if self.current_step < 200:
+            progress_factor *= 0.5
+        
+        return base_penalty * progress_factor
     
     def get_enhanced_observation(self) -> np.ndarray:
         """Get enhanced observation including payload information."""

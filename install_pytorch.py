@@ -11,7 +11,7 @@ import platform
 
 def install_pytorch():
     """Install PyTorch with CPU support."""
-    print("🔧 Installing PyTorch for MAPPO training...")
+    print("installing PyTorch for MAPPO training...")
     print("=" * 50)
     
     # Detect system
@@ -42,7 +42,7 @@ def install_pytorch():
     try:
         # Run installation
         result = subprocess.run(install_cmd, check=True, capture_output=True, text=True)
-        print("✅ PyTorch installation successful!")
+        print("PyTorch installation successful!")
         print()
         
         # Test installation
@@ -54,16 +54,16 @@ def install_pytorch():
         # Test basic functionality
         x = torch.randn(2, 3)
         print(f"Test tensor: {x.shape}")
-        print("✅ PyTorch is working correctly!")
+        print("PyTorch is working correctly!")
         
         return True
         
     except subprocess.CalledProcessError as e:
-        print(f"❌ Installation failed: {e}")
+        print(f"installation failed: {e}")
         print(f"Error output: {e.stderr}")
         return False
     except ImportError:
-        print("❌ PyTorch installation completed but import failed")
+        print("PyTorch installation completed but import failed")
         print("Please restart your Python environment and try again")
         return False
 
@@ -71,15 +71,15 @@ def check_pytorch():
     """Check if PyTorch is already installed."""
     try:
         import torch
-        print(f"✅ PyTorch already installed: {torch.__version__}")
+        print(f"PyTorch already installed: {torch.__version__}")
         return True
     except ImportError:
-        print("❌ PyTorch not found")
+        print("PyTorch not found")
         return False
 
 def main():
     """Main function."""
-    print("🚁 PyTorch Installation for Drone Swarm MAPPO Training 🚁")
+    print("PyTorch Installation for Drone Swarm MAPPO Training")
     print("=" * 65)
     print()
     
@@ -98,12 +98,12 @@ def main():
             success = install_pytorch()
             
             if success:
-                print("\n🎉 Installation complete! You can now run MAPPO training:")
+                print("\nInstallation complete! You can now run MAPPO training:")
                 print("  python train_mappo_delivery.py --episodes 200")
                 print("  python demo_payload_delivery.py mappo")
                 print("  python train_simple.py --mode mappo --episodes 100")
             else:
-                print("\n⚠️  Installation failed. You can try manual installation:")
+                print("\nInstallation failed. You can try manual installation:")
                 print("  pip install torch torchvision torchaudio")
                 print("  Or visit: https://pytorch.org/get-started/locally/")
         else:
