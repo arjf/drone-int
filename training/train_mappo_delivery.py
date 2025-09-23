@@ -26,6 +26,14 @@ from src.environments.payload_delivery_env import PayloadDeliveryEnvironment
 from .mappo import MAPPOTrainer
 from src.core.payload import PayloadStatus
 
+# optional web visualization
+try:
+    from src.web.threejs_server import create_threejs_server
+    import threading
+    WEB_VIZ_AVAILABLE = True
+except ImportError:
+    WEB_VIZ_AVAILABLE = False
+
 class DeliveryAnalytics:
     """Analytics and visualization for payload delivery performance."""
     

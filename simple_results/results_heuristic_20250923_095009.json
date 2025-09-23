@@ -1,0 +1,1007 @@
+{
+  "episode_data": [
+    {
+      "episode": 0,
+      "reward": 10256.506921170596,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 1,
+      "reward": 9364.326896987488,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 2,
+      "reward": 7872.455229225375,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 3,
+      "reward": 8058.29680195593,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 4,
+      "reward": 8151.269404762258,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 5,
+      "reward": 7463.323035624283,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 6,
+      "reward": 8695.358327562084,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 7,
+      "reward": 8938.242078351239,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 8,
+      "reward": 9402.54559517727,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 9,
+      "reward": 9512.447401488793,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 10,
+      "reward": 9529.202715992686,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 11,
+      "reward": 8235.22729285484,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 12,
+      "reward": 81690.66349170127,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 1.0
+    },
+    {
+      "episode": 13,
+      "reward": 131449.35834640925,
+      "length": 1500,
+      "delivery_rate": 0.3333333333333333,
+      "delivered": 1,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.2
+    },
+    {
+      "episode": 14,
+      "reward": 8860.060743112135,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 15,
+      "reward": 8426.461445481396,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 16,
+      "reward": 8478.210761174281,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 17,
+      "reward": 8660.419605516061,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 18,
+      "reward": 8955.37428533145,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 19,
+      "reward": 8570.385815060996,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 20,
+      "reward": 8551.208162601371,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 21,
+      "reward": 6952.594526866986,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 22,
+      "reward": 9871.90225195902,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 23,
+      "reward": 9134.168130090384,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 24,
+      "reward": 83269.17921477929,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 1.0
+    },
+    {
+      "episode": 25,
+      "reward": 8677.967970203099,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 26,
+      "reward": 8995.764140012858,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 27,
+      "reward": 9840.938373663474,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 28,
+      "reward": 8730.110189356863,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 29,
+      "reward": 122512.76288480908,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 1.0,
+      "pickup_rate": 1.0
+    },
+    {
+      "episode": 30,
+      "reward": 8630.695236840907,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 31,
+      "reward": 6677.322157847446,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 32,
+      "reward": 8830.318966843923,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 33,
+      "reward": 8758.000125844077,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 34,
+      "reward": 10182.374446096355,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 35,
+      "reward": 8552.661121697956,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 36,
+      "reward": 8611.837853421663,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 37,
+      "reward": 7296.867919172177,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 38,
+      "reward": 9025.85144272105,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 39,
+      "reward": 9006.840688424392,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 40,
+      "reward": 162036.3041231085,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 1.0,
+      "pickup_rate": 0.03225806451612903
+    },
+    {
+      "episode": 41,
+      "reward": 9573.749311594636,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 42,
+      "reward": 8704.491348262753,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 43,
+      "reward": 92042.52673785135,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 1.0
+    },
+    {
+      "episode": 44,
+      "reward": 9805.205252902448,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 45,
+      "reward": 27719.167902920814,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.05263157894736842
+    },
+    {
+      "episode": 46,
+      "reward": 10095.512012038049,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 47,
+      "reward": 8437.33643838545,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 48,
+      "reward": 9107.798193780065,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 49,
+      "reward": 8535.356635257562,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 50,
+      "reward": 8397.568617194105,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 51,
+      "reward": 5193.941278495591,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 52,
+      "reward": 8694.601714684262,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 53,
+      "reward": 8316.778950943855,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 54,
+      "reward": 9184.89627477716,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 55,
+      "reward": 7444.860494625743,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 56,
+      "reward": 8630.547976568188,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 57,
+      "reward": 62153.72546273367,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 1.0
+    },
+    {
+      "episode": 58,
+      "reward": 7695.882292153241,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 59,
+      "reward": 9911.0277181128,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 60,
+      "reward": 6901.003491140872,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 61,
+      "reward": 6108.356775287164,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 62,
+      "reward": 8779.368256531876,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 63,
+      "reward": 10051.633886468155,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 64,
+      "reward": 7811.83472940467,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 65,
+      "reward": 9786.533149046852,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 66,
+      "reward": 6246.584984015801,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 67,
+      "reward": 7992.228759760021,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 68,
+      "reward": 8709.573360173248,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 69,
+      "reward": 8379.550920278369,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 70,
+      "reward": 53477.59259793573,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 1.0
+    },
+    {
+      "episode": 71,
+      "reward": 76391.87701822341,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 1.0
+    },
+    {
+      "episode": 72,
+      "reward": 8988.620936196477,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 73,
+      "reward": 9083.473557995952,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 74,
+      "reward": 7407.466566672053,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 75,
+      "reward": 8206.732696480336,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 76,
+      "reward": 8824.20677817725,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 77,
+      "reward": 8581.440203315866,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 78,
+      "reward": 7820.720631350745,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 79,
+      "reward": 9831.053592637094,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 80,
+      "reward": 9912.67813829655,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 81,
+      "reward": 91495.72056674902,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 1.0
+    },
+    {
+      "episode": 82,
+      "reward": 9321.99479655598,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 83,
+      "reward": 8498.045686076735,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 84,
+      "reward": 7813.88492668987,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 85,
+      "reward": 7730.816384648928,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 86,
+      "reward": 8041.889172894908,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 87,
+      "reward": 8302.246759567459,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 88,
+      "reward": 8831.76832134591,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 89,
+      "reward": 7758.0870687094675,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 90,
+      "reward": 9379.931563708455,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 91,
+      "reward": 5846.8887755595315,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 92,
+      "reward": 97530.18107310538,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 1.0
+    },
+    {
+      "episode": 93,
+      "reward": 7316.668944311643,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 94,
+      "reward": 7011.80501211619,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 95,
+      "reward": 5432.622919079368,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 96,
+      "reward": 7776.083605702707,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0
+    },
+    {
+      "episode": 97,
+      "reward": 95605.27790260798,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 1.0
+    },
+    {
+      "episode": 98,
+      "reward": 71480.4618088937,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 1.0,
+      "pickup_rate": 0.003067484662576687
+    },
+    {
+      "episode": 99,
+      "reward": 91925.23681146381,
+      "length": 1500,
+      "delivery_rate": 0.0,
+      "delivered": 0,
+      "total_payloads": 3,
+      "coordination_rate": 0.0,
+      "pickup_rate": 0.0011723329425556857
+    }
+  ],
+  "best_delivery_rate": 0.3333333333333333,
+  "best_episode": 13,
+  "total_episodes": 100
+}

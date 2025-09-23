@@ -25,6 +25,14 @@ except ImportError:
 from src.environments.payload_delivery_env import PayloadDeliveryEnvironment
 from src.core.payload import PayloadStatus
 
+# optional web visualization
+try:
+    from src.web.threejs_server import create_threejs_server
+    import threading
+    WEB_VIZ_AVAILABLE = True
+except ImportError:
+    WEB_VIZ_AVAILABLE = False
+
 class SimpleTrainingTracker:
     """simple training progress tracker without GUI dependencies"""
     
@@ -210,6 +218,10 @@ def main():
     parser.add_argument('--max_memory', type=float, default=3.5, help='Max GPU memory to use (GB)')
     parser.add_argument('--save_dir', type=str, default='./simple_results', 
                        help='Directory to save results')
+    parser.add_argument('--web_viz', action='store_true', 
+                       help='Enable real-time web visualization during training')
+    parser.add_argument('--web_port', type=int, default=5000,
+                       help='Port for web visualization server')
     
     args = parser.parse_args()
     
@@ -248,6 +260,31 @@ def main():
     print(f"Environment created:")
     print(f"  Observation space: {env.observation_space.shape}")
     print(f"  Action space: {env.action_space.shape}")
+    
+    # Setup web visualization if requested
+    web_server = None
+    web_thread = None
+    if args.web_viz and WEB_VIZ_AVAILABLE:
+        print(f"\nStarting web visualization server on port {args.web_port}...")
+        web_server = create_threejs_server(env, port=args.web_port, enable_path_tracing=True, update_interval=0.2)
+        if web_server:
+            def run_web_server():
+                web_server.run(debug=False, host='0.0.0.0')
+            
+            web_thread = threading.Thread(target=run_web_server, daemon=True)
+            web_thread.start()
+            web_server.start_updates()  # Start real-time updates
+            
+            print(f"🌐 Web visualization available at: http://localhost:{args.web_port}")
+            print("   - Real-time 3D drone visualization")
+            print("   - Interactive controls and statistics")
+            print("   - Flight path tracing")
+        else:
+            print("Failed to create web visualization server")
+    elif args.web_viz and not WEB_VIZ_AVAILABLE:
+        print("Web visualization requested but dependencies not available.")
+        print("Install with: pip install flask>=2.0.0 flask-socketio>=5.0.0")
+    
     print()
     
     # Run training
@@ -300,6 +337,11 @@ def main():
     if trainer:
         model_file = os.path.join(args.save_dir, f"models_{args.mode}_{timestamp}")
         trainer.save_agents(model_file)
+    
+    # Stop web visualization if running
+    if web_server:
+        print("\nStopping web visualization server...")
+        web_server.stop_updates()
     
     print(f"\nResults saved to {args.save_dir}")
     print("Training completed successfully!")

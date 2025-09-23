@@ -1,0 +1,341 @@
+/* Drone Swarm 3D Visualization Styles */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    color: #ffffff;
+    overflow: hidden;
+}
+
+/* Header Styles */
+.header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 1000;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.header h1 {
+    font-size: 1.5em;
+    font-weight: 600;
+    color: #00ccff;
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.status-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.status-dot.connected {
+    background: #00ff88;
+    box-shadow: 0 0 10px #00ff88;
+}
+
+.status-dot.disconnected {
+    background: #ff4444;
+    box-shadow: 0 0 10px #ff4444;
+}
+
+/* Control Panel */
+.control-panel {
+    position: fixed;
+    top: 80px;
+    left: 20px;
+    width: 280px;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 20px;
+    z-index: 900;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+}
+
+.control-group {
+    margin-bottom: 25px;
+}
+
+.control-group h3 {
+    color: #00ccff;
+    margin-bottom: 12px;
+    font-size: 1.1em;
+    font-weight: 500;
+}
+
+.btn {
+    padding: 10px 16px;
+    margin: 4px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    font-size: 0.9em;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #00ccff, #0099cc);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #00b3e6, #0088bb);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 204, 255, 0.3);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #666, #555);
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: linear-gradient(135deg, #777, #666);
+    transform: translateY(-2px);
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, #ff8800, #cc6600);
+    color: white;
+}
+
+.btn-warning:hover {
+    background: linear-gradient(135deg, #ff9900, #dd7700);
+    transform: translateY(-2px);
+}
+
+.btn-small {
+    padding: 6px 12px;
+    font-size: 0.8em;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-small:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-1px);
+}
+
+/* Form Controls */
+label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0;
+    cursor: pointer;
+    font-size: 0.9em;
+}
+
+input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #00ccff;
+}
+
+/* Visualization Container */
+#visualization-container {
+    position: fixed;
+    top: 60px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(180deg, #87ceeb 0%, #4682b4 100%);
+}
+
+/* Statistics Panel */
+.stats-panel {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    width: 200px;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 20px;
+    z-index: 900;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.stats-panel h3 {
+    color: #00ccff;
+    margin-bottom: 15px;
+    font-size: 1.1em;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    margin: 8px 0;
+    font-size: 0.9em;
+}
+
+.stat-label {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* Legend */
+.legend {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 20px;
+    z-index: 900;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    min-width: 200px;
+}
+
+.legend h3 {
+    color: #00ccff;
+    margin-bottom: 15px;
+    font-size: 1.1em;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0;
+    font-size: 0.85em;
+}
+
+.legend-color {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Loading Overlay */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.9);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    color: white;
+}
+
+.loading-spinner {
+    width: 50px;
+    height: 50px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-top: 3px solid #00ccff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 20px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.loading-overlay p {
+    font-size: 1.2em;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .control-panel {
+        width: 250px;
+    }
+    
+    .stats-panel {
+        width: 180px;
+    }
+    
+    .header h1 {
+        font-size: 1.2em;
+    }
+    
+    .legend {
+        bottom: 80px;
+        right: 20px;
+        left: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .control-panel {
+        width: calc(100vw - 40px);
+        left: 20px;
+        right: 20px;
+    }
+    
+    .stats-panel {
+        position: relative;
+        width: 100%;
+        margin-top: 10px;
+    }
+    
+    .legend {
+        position: relative;
+        width: 100%;
+        margin-top: 10px;
+    }
+}
+
+/* Smooth Transitions */
+.btn, .control-panel, .stats-panel, .legend {
+    transition: all 0.3s ease;
+}
+
+/* Hover Effects */
+.control-panel:hover, .stats-panel:hover, .legend:hover {
+    background: rgba(0, 0, 0, 0.9);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Custom Scrollbar */
+.control-panel::-webkit-scrollbar {
+    width: 6px;
+}
+
+.control-panel::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+}
+
+.control-panel::-webkit-scrollbar-thumb {
+    background: rgba(0, 204, 255, 0.5);
+    border-radius: 3px;
+}
+
+.control-panel::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 204, 255, 0.7);
+}

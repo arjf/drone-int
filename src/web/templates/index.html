@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drone Swarm 3D Visualization</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <h1>🚁 Drone Swarm 3D Visualization</h1>
+        <div class="status-indicator">
+            <span id="connection-status" class="status-dot disconnected"></span>
+            <span id="connection-text">Connecting...</span>
+        </div>
+    </header>
+
+    <!-- Control Panel -->
+    <div class="control-panel">
+        <div class="control-group">
+            <h3>Simulation Controls</h3>
+            <button id="start-btn" class="btn btn-primary">▶️ Start</button>
+            <button id="stop-btn" class="btn btn-secondary">⏸️ Stop</button>
+            <button id="reset-btn" class="btn btn-warning">🔄 Reset</button>
+        </div>
+        
+        <div class="control-group">
+            <h3>View Options</h3>
+            <label>
+                <input type="checkbox" id="show-paths" checked> Flight Paths
+            </label>
+            <label>
+                <input type="checkbox" id="show-grid" checked> Grid
+            </label>
+            <label>
+                <input type="checkbox" id="show-stats" checked> Statistics
+            </label>
+        </div>
+        
+        <div class="control-group">
+            <h3>Camera Presets</h3>
+            <button id="overview-view" class="btn btn-small">🔭 Overview</button>
+            <button id="follow-view" class="btn btn-small">👁️ Follow</button>
+            <button id="side-view" class="btn btn-small">📐 Side View</button>
+        </div>
+    </div>
+
+    <!-- 3D Visualization Container -->
+    <div id="visualization-container"></div>
+
+    <!-- Statistics Panel -->
+    <div id="stats-panel" class="stats-panel">
+        <h3>📊 Statistics</h3>
+        <div class="stat-row">
+            <span class="stat-label">Active Drones:</span>
+            <span id="active-drones">0</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">Total Payloads:</span>
+            <span id="total-payloads">0</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">Delivered:</span>
+            <span id="delivered-payloads">0</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">Update Rate:</span>
+            <span id="update-rate">0 Hz</span>
+        </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+        <h3>🎨 Legend</h3>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #00ccff;"></div>
+            <span>Normal Drone</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #ff8000;"></div>
+            <span>Carrying Payload</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #ff0000;"></div>
+            <span>Low Battery</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #ffcc00;"></div>
+            <span>Pickup Point</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #00ccff;"></div>
+            <span>Delivery Point</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #cc6600;"></div>
+            <span>Payload</span>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p>Loading 3D Scene...</p>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/drone-visualizer.js') }}"></script>
+    <script>
+        // Initialize the visualization when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            const visualizer = new DroneVisualizer('visualization-container');
+            visualizer.initialize();
+        });
+    </script>
+</body>
+</html>

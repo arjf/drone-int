@@ -27,6 +27,7 @@ A comprehensive Python implementation for drone swarm simulation with 3D environ
 
 ### Visualization & Analytics
 - **Real-time 3D Visualization**: Interactive matplotlib-based 3D visualization
+- **Enhanced 3D Visualization**: Professional Panda3D-based visualization with drone models and path tracing
 - **Training Progress Plots**: Comprehensive learning curves and performance metrics
 - **Delivery Path Visualization**: Track and visualize successful payload delivery routes
 - **Performance Analytics**: Detailed statistics on coordination rates, delivery success, and efficiency
@@ -42,6 +43,11 @@ cd sim-drone
 2. Install dependencies:
 ```bash
 pip install -r requirements.txt
+```
+
+3. For enhanced 3D visualization (optional):
+```bash
+pip install panda3d>=1.10.13
 ```
 
 ## Quick Start
@@ -60,6 +66,14 @@ python demo_payload_delivery.py basic             # Basic payload delivery
 python demo_payload_delivery.py coordination      # Multi-drone coordination
 python demo_payload_delivery.py mappo             # MAPPO training demo
 python demo_payload_delivery.py advanced          # Advanced scenarios
+```
+
+### Enhanced 3D Visualization
+Experience professional 3D visualization with drone models and path tracing:
+```bash
+python run_demo.py enhanced3d                     # Enhanced 3D visualization demos
+python run_demo.py enhanced3d basic               # Basic enhanced visualization
+python run_demo.py enhanced3d payload             # Payload delivery with 3D models
 ```
 
 ### MAPPO Training
