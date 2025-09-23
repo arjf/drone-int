@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Simple training script for drone swarm payload delivery without GUI dependencies.
+simple training script for drone swarm payload delivery without GUI dependencies
 
-This script provides a streamlined training experience that works reliably
-in various environments without GUI or threading complications.
+provides a streamlined training experience that works reliably
+in various environments without GUI or threading complications
 """
 
 import numpy as np
@@ -26,7 +26,7 @@ from payload_delivery_env import PayloadDeliveryEnvironment
 from payload import PayloadStatus
 
 class SimpleTrainingTracker:
-    """Simple training progress tracker without GUI dependencies."""
+    """simple training progress tracker without GUI dependencies"""
     
     def __init__(self):
         self.episode_data = []
@@ -218,7 +218,7 @@ def main():
         print("MAPPO mode requires PyTorch. Switching to heuristic mode.")
         args.mode = 'heuristic'
     
-    print("🚁 Simple Drone Swarm Training 🚁")
+    print("Simple Drone Swarm Training")
     print("=" * 50)
     print(f"Mode: {args.mode}")
     print(f"Episodes: {args.episodes}")
@@ -302,7 +302,7 @@ def main():
         trainer.save_agents(model_file)
     
     print(f"\nResults saved to {args.save_dir}")
-    print("Training completed successfully! 🎉")
+    print("Training completed successfully!")
 
 if __name__ == "__main__":
     main()

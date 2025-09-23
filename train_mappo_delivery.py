@@ -287,7 +287,7 @@ def main():
     os.makedirs(args.save_dir, exist_ok=True)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     
-    print("🚁 MAPPO Drone Swarm Payload Delivery Training 🚁")
+    print("MAPPO Drone Swarm Payload Delivery Training")
     print("=" * 60)
     print(f"Configuration:")
     print(f"  Drones: {args.num_drones}")
@@ -444,7 +444,7 @@ def main():
     # Close environment
     env.close()
     
-    print("\n🎉 Training completed successfully!")
+    print("\nTraining completed successfully!")
     print("Check the results directory for detailed analysis and trained models.")
 
 if __name__ == "__main__":

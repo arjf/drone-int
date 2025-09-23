@@ -493,7 +493,7 @@ This project is open source. See LICENSE file for details.
 
 ## Future Enhancements
 
-### Completed ✅
+### Completed
 - [x] Multi-Agent Reinforcement Learning (MAPPO)
 - [x] Payload delivery system with multi-drone coordination
 - [x] Real-time visualization during training

@@ -472,10 +472,10 @@ def demo_advanced_scenarios():
     print("\nIndividual Payload Analysis:")
     for i, payload in enumerate(env.payload_manager.payloads):
         status_str = payload.status.value
-        outcome = "✅" if payload.status == PayloadStatus.DELIVERED else "❌"
+        outcome = "delivered" if payload.status == PayloadStatus.DELIVERED else "failed"
         print(f"  Payload {i+1} ({payload.weight:.2f}kg): {status_str} {outcome}")
         if payload.is_broken:
-            print(f"    ⚠️  Broken due to rough handling")
+            print(f"    warning: broken due to rough handling")
         if payload.carrier_history:
             print(f"    Handled by {len(set(h['carriers'] for h in payload.carrier_history if h['carriers']))} different drone teams")
     
@@ -483,7 +483,7 @@ def demo_advanced_scenarios():
 
 def main():
     """Main demo function."""
-    print("🚁 Enhanced Drone Swarm Payload Delivery Demo 🚁")
+    print("Enhanced Drone Swarm Payload Delivery Demo")
     print("=" * 70)
     print("This demo showcases the new payload delivery capabilities:")
     print("• Multi-drone coordination for heavy payloads")
@@ -508,7 +508,7 @@ def main():
     if demo_type in ['advanced', 'scenarios', 'all']:
         demo_advanced_scenarios()
     
-    print("🎉 All payload delivery demos completed!")
+    print("All payload delivery demos completed!")
     print("\nTo run individual demos:")
     print("  python demo_payload_delivery.py basic       - Basic payload delivery")
     print("  python demo_payload_delivery.py coordination - Heavy payload coordination")

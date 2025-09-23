@@ -12,15 +12,15 @@ import gc
 import psutil
 
 class GPUManager:
-    """GPU memory management for limited VRAM (4GB) training."""
+    """manages GPU memory for limited VRAM training"""
     
     def __init__(self, device: str = 'auto', max_memory_gb: float = 3.5):
         """
-        Initialize GPU manager.
+        initialize GPU manager
         
         Args:
             device: 'auto', 'cuda', or 'cpu'
-            max_memory_gb: Maximum GPU memory to use (reserve some for system)
+            max_memory_gb: max GPU memory to use
         """
         self.max_memory_gb = max_memory_gb
         self.device = self._select_device(device)
@@ -30,7 +30,7 @@ class GPUManager:
             self._setup_memory_optimization()
     
     def _select_device(self, device: str) -> torch.device:
-        """Smart device selection with memory checking."""
+        """device selection with memory checking"""
         if device == 'cpu':
             return torch.device('cpu')
         
@@ -39,8 +39,8 @@ class GPUManager:
                 gpu_memory = torch.cuda.get_device_properties(0).total_memory / 1e9
                 print(f"GPU detected: {gpu_memory:.1f}GB VRAM")
                 
-                if gpu_memory < 6.0:  # Limited VRAM
-                    print(f"Limited VRAM detected ({gpu_memory:.1f}GB). Enabling memory optimizations.")
+                if gpu_memory < 6.0:
+                    print(f"limited VRAM detected ({gpu_memory:.1f}GB), enabling memory optimizations")
                     return torch.device('cuda')
                 else:
                     return torch.device('cuda')
@@ -48,28 +48,24 @@ class GPUManager:
                 print("CUDA not available, falling back to CPU")
                 return torch.device('cpu')
         
-        # Auto mode
         if torch.cuda.is_available():
             return self._select_device('cuda')
         else:
             return self._select_device('cpu')
     
     def _setup_memory_optimization(self):
-        """Setup memory optimization for limited VRAM."""
+        """setup memory optimization for limited VRAM"""
         if torch.cuda.is_available():
-            # Enable memory efficient attention if available
             try:
                 torch.backends.cuda.enable_flash_sdp(True)
             except:
                 pass
             
-            # Set memory fraction
             torch.cuda.set_per_process_memory_fraction(0.9)
-            
             print("GPU memory optimizations enabled for 4GB VRAM")
     
     def get_memory_info(self) -> Dict[str, float]:
-        """Get current memory usage."""
+        """get current memory usage"""
         info = {}
         
         if torch.cuda.is_available() and 'cuda' in str(self.device):
@@ -95,13 +91,13 @@ class GPUManager:
         return info
     
     def clear_cache(self):
-        """Clear GPU cache to free memory."""
+        """clear GPU cache to free memory"""
         if torch.cuda.is_available() and 'cuda' in str(self.device):
             torch.cuda.empty_cache()
         gc.collect()
     
     def optimize_for_training(self, batch_size: int = 64) -> int:
-        """Optimize batch size for available memory."""
+        """optimize batch size for available memory"""
         if not self.memory_efficient:
             return batch_size
         
@@ -120,7 +116,7 @@ class GPUManager:
         return batch_size
 
 class Actor(nn.Module):
-    """Actor network for MAPPO."""
+    """actor network for MAPPO"""
     
     def __init__(self, state_dim: int, action_dim: int, hidden_dim: int = 256):
         super(Actor, self).__init__()
@@ -135,12 +131,12 @@ class Actor(nn.Module):
             nn.Linear(hidden_dim, action_dim)
         )
         
-        # Log standard deviation for action distribution
+        # log standard deviation for action distribution
         self.log_std = nn.Parameter(torch.zeros(action_dim))
         
     def forward(self, state):
         mean = self.net(state)
-        std = torch.exp(self.log_std.clamp(-20, 2))  # Clamp for numerical stability
+        std = torch.exp(self.log_std.clamp(-20, 2))  # clamp for numerical stability
         return mean, std
     
     def act(self, state, deterministic=False):
@@ -162,7 +158,7 @@ class Actor(nn.Module):
         return log_prob, entropy
 
 class Critic(nn.Module):
-    """Critic network for MAPPO."""
+    """critic network for MAPPO"""
     
     def __init__(self, state_dim: int, hidden_dim: int = 256):
         super(Critic, self).__init__()
@@ -181,7 +177,7 @@ class Critic(nn.Module):
         return self.net(state)
 
 class ReplayBuffer:
-    """Replay buffer for storing experience."""
+    """replay buffer for storing experience"""
     
     def __init__(self, capacity: int = 10000, device: str = 'cpu'):
         self.capacity = capacity
@@ -189,17 +185,17 @@ class ReplayBuffer:
         self.device = device
     
     def push(self, state, action, reward, next_state, done, log_prob, value):
-        """Store experience tuple."""
+        """store experience tuple"""
         self.buffer.append((state, action, reward, next_state, done, log_prob, value))
     
     def sample(self, batch_size: int):
-        """Sample batch of experiences."""
+        """sample batch of experiences"""
         indices = np.random.choice(len(self.buffer), batch_size, replace=False)
         batch = [self.buffer[i] for i in indices]
         
         states, actions, rewards, next_states, dones, log_probs, values = zip(*batch)
         
-        # Convert to numpy arrays first for efficient tensor creation
+        # convert to numpy arrays first for efficient tensor creation
         states_np = np.array(states, dtype=np.float32)
         actions_np = np.array(actions, dtype=np.float32)
         rewards_np = np.array(rewards, dtype=np.float32)
@@ -222,63 +218,63 @@ class ReplayBuffer:
         return len(self.buffer)
 
 class MAPPOAgent:
-    """Multi-Agent Proximal Policy Optimization agent with GPU optimization."""
+    """multi-agent proximal policy optimization agent with GPU optimization"""
     
     def __init__(self, state_dim: int, action_dim: int, lr: float = 3e-4,
                  gamma: float = 0.99, epsilon: float = 0.2, 
                  value_coef: float = 0.5, entropy_coef: float = 0.01,
                  hidden_dim: int = 128, device: str = 'auto', max_memory_gb: float = 3.5):
         """
-        Initialize MAPPO agent with GPU optimization.
+        initialize MAPPO agent with GPU optimization
         
         Args:
-            state_dim: Dimension of state space
-            action_dim: Dimension of action space
-            lr: Learning rate
-            gamma: Discount factor
+            state_dim: dimension of state space
+            action_dim: dimension of action space
+            lr: learning rate
+            gamma: discount factor
             epsilon: PPO clipping parameter
-            value_coef: Value function loss coefficient
-            entropy_coef: Entropy bonus coefficient
-            hidden_dim: Hidden layer dimension (reduced default for memory efficiency)
-            device: Computing device ('auto', 'cuda', or 'cpu')
-            max_memory_gb: Maximum GPU memory to use
+            value_coef: value function loss coefficient
+            entropy_coef: entropy bonus coefficient
+            hidden_dim: hidden layer dimension (reduced default for memory efficiency)
+            device: computing device ('auto', 'cuda', or 'cpu')
+            max_memory_gb: maximum GPU memory to use
         """
-        # GPU management
+        # gpu management
         self.gpu_manager = GPUManager(device, max_memory_gb)
         self.device = self.gpu_manager.device
         
-        # Training parameters
+        # training parameters
         self.gamma = gamma
         self.epsilon = epsilon
         self.value_coef = value_coef
         self.entropy_coef = entropy_coef
         
-        # Memory optimization for 4GB VRAM
+        # memory optimization for 4GB VRAM
         if self.gpu_manager.memory_efficient:
-            hidden_dim = min(hidden_dim, 128)  # Reduce model size
-            print(f"Using reduced hidden dimension ({hidden_dim}) for memory efficiency")
+            hidden_dim = min(hidden_dim, 128)  # reduce model size
+            print(f"using reduced hidden dimension ({hidden_dim}) for memory efficiency")
         
-        # Networks
+        # networks
         self.actor = Actor(state_dim, action_dim, hidden_dim).to(self.device)
         self.critic = Critic(state_dim, hidden_dim).to(self.device)
         
-        # Optimizers with memory-efficient settings
+        # optimizers with memory-efficient settings
         self.actor_optimizer = optim.Adam(self.actor.parameters(), lr=lr, eps=1e-5)
         self.critic_optimizer = optim.Adam(self.critic.parameters(), lr=lr, eps=1e-5)
         
-        # Experience buffer
+        # experience buffer
         self.buffer = ReplayBuffer(device=self.device)
         
-        # Training statistics
+        # training statistics
         self.actor_losses = []
         self.critic_losses = []
         self.rewards_history = []
         
-        # Print device info
+        # print device info
         self._print_device_info()
     
     def _print_device_info(self):
-        """Print device and memory information."""
+        """print device and memory information"""
         print(f"MAPPO Agent initialized on: {self.device}")
         
         memory_info = self.gpu_manager.get_memory_info()
@@ -287,7 +283,7 @@ class MAPPOAgent:
         print(f"System RAM: {memory_info['ram_used']:.1f}GB / {memory_info['ram_total']:.1f}GB")
         
     def act(self, state, deterministic=False):
-        """Get action from current policy."""
+        """get action from current policy"""
         state_tensor = torch.tensor(state, dtype=torch.float32, device=self.device).unsqueeze(0)
         
         with torch.no_grad():
