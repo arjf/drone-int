@@ -179,3 +179,4 @@ scene_exports/
 *.temp
 .DS_Store
 Thumbs.db
+.conda
