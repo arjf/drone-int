@@ -14,6 +14,7 @@ class Drone:
         max_speed: float = 5.0,
         max_acceleration: float = 2.0,
         communication_range: float = 10.0,
+        max_payload_weight: float = 2.0,  # Add this
     ):
         self.id = str(uuid.uuid4())[:8]  # Unique identifier
         self.position = np.array(position, dtype=float)
@@ -36,14 +37,28 @@ class Drone:
         self.battery_drain_rate = 0.1  # Per time step
 
         # Payload carrying capabilities
-        self.max_payload_weight = 2.0  # Maximum weight this drone can carry
+        self.max_payload_weight = max_payload_weight  # Maximum weight this drone can carry
         self.carrying_payload_ids = []  # List of payload IDs being carried
         self.payload_attachment_positions = {}  # Relative positions of payloads
         self.carrying_capacity_used = 0.0  # Current weight being carried
+        self.accumulated_force = np.zeros(3, dtype=float)
 
     def apply_force(self, force: np.ndarray):
-        """Apply a force to the drone (F = ma)."""
-        self.acceleration = force / self.mass
+        """Accumulate force to be applied in the next physics update."""
+        self.accumulated_force += force
+
+    def update_physics(self, dt: float = 0.1):
+        """Update drone position and velocity using simple Euler integration."""
+        if not self.active:
+            return
+
+        # Add some air resistance to the accumulated forces
+        air_resistance = -0.1 * self.velocity
+        self.apply_force(air_resistance)
+
+        # Calculate acceleration from accumulated forces
+        self.acceleration = self.accumulated_force / self.mass
+        self.accumulated_force = np.zeros(3, dtype=float)  # Reset for next step
 
         # Limit acceleration
         acc_magnitude = np.linalg.norm(self.acceleration)
@@ -51,11 +66,6 @@ class Drone:
             self.acceleration = (
                 self.acceleration / acc_magnitude * self.max_acceleration
             )
-
-    def update_physics(self, dt: float = 0.1):
-        """Update drone position and velocity using simple Euler integration."""
-        if not self.active:
-            return
 
         # Update velocity
         self.velocity += self.acceleration * dt

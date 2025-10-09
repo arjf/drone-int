@@ -8,7 +8,6 @@ provides interactive web-based 3D visualization with:
 - no local graphics dependencies
 """
 
-# Import compatibility fixes first
 from .compatibility import apply_all_fixes
 
 apply_all_fixes()
@@ -16,8 +15,8 @@ apply_all_fixes()
 import os
 import json
 import time
-import threading
 from typing import Optional, Dict, Any
+import logging
 
 from flask import Flask, render_template, jsonify, send_from_directory
 from flask_socketio import SocketIO, emit
@@ -57,22 +56,27 @@ class ThreeJSVisualizationServer:
         self.enable_path_tracing = enable_path_tracing
         self.update_interval = update_interval
 
-        # drone path tracking
         self.drone_paths = {}
         self.max_path_length = 200
 
-        # flask app setup
         self.app = Flask(
             __name__,
             template_folder=self.get_template_dir(),
             static_folder=self.get_static_dir(),
         )
         self.app.config["SECRET_KEY"] = "drone_viz_secret_key"
-        self.socketio = SocketIO(self.app, cors_allowed_origins="*")
+        self.socketio = SocketIO(
+            self.app,
+            cors_allowed_origins="*",
+            ping_timeout=120,
+            ping_interval=25,
+            async_mode="eventlet",
+        )
 
-        # update thread control
         self.update_thread = None
         self.running = False
+        self.scene_version = 0
+        self.last_scene_data = {}
 
         self.setup_routes()
         self.setup_socketio_events()
@@ -98,31 +102,16 @@ class ThreeJSVisualizationServer:
         def get_scene_data():
             return jsonify(self.get_current_scene_data())
 
-        @self.app.route("/api/environment")
-        def get_environment():
-            return jsonify(self.get_environment_data())
-
-        @self.app.route("/static/models/<path:filename>")
-        def serve_models(filename):
-            models_dir = os.path.join(self.get_static_dir(), "models")
-            return send_from_directory(models_dir, filename)
-
     def setup_socketio_events(self):
         """setup WebSocket event handlers"""
 
         @self.socketio.on("connect")
-        def handle_connect():
-            print(f"client connected")
-            # send initial scene data
-            emit("scene_update", self.get_current_scene_data())
-
-        @self.socketio.on("disconnect")
-        def handle_disconnect():
-            print(f"client disconnected")
+        def handle_connect(auth):
+            emit("scene_update", self.get_current_scene_data(force_full=True))
 
         @self.socketio.on("request_update")
         def handle_update_request():
-            emit("scene_update", self.get_current_scene_data())
+            emit("scene_update", self.get_current_scene_data(force_full=True))
 
         @self.socketio.on("control_simulation")
         def handle_simulation_control(data):
@@ -134,9 +123,67 @@ class ThreeJSVisualizationServer:
             elif command == "reset":
                 self.reset_visualization()
 
-    def get_environment_data(self) -> Dict[str, Any]:
+    def get_current_scene_data(self, force_full: bool = False) -> Dict[str, Any]:
+        """get current scene data for visualization"""
+        drone_ids = [str(drone.id) for drone in self.swarm_env.drones if drone.active]
+        drone_positions = [
+            drone.position.tolist() for drone in self.swarm_env.drones if drone.active
+        ]
+        logging.info(f"Sending drone IDs: {drone_ids}")
+        logging.info(f"Sending drone positions: {drone_positions}")
+
+        if self.enable_path_tracing:
+            self.update_drone_paths()
+
+        scene_data = {
+            "version": self.scene_version,
+            "timestamp": time.time(),
+            "drones": [
+                {
+                    "id": str(drone.id),
+                    "position": json_safe_convert(drone.position),
+                    "velocity": json_safe_convert(drone.velocity),
+                    "battery": float(drone.battery),
+                    "active": bool(drone.active),
+                    "status": str(self.get_drone_status(drone)),
+                }
+                for drone in self.swarm_env.drones
+                if drone.active
+            ],
+        }
+
+        if force_full or self.scene_version == 0:
+            scene_data["environment"] = self._get_environment_data()
+
+        if hasattr(self.swarm_env, "payload_manager"):
+            scene_data["payloads"] = [
+                {
+                    "id": str(payload.id),
+                    "pickup_position": json_safe_convert(payload.pickup_position),
+                    "delivery_position": json_safe_convert(payload.delivery_position),
+                    "current_position": json_safe_convert(payload.current_position),
+                    "weight": float(payload.weight),
+                    "status": str(payload.status.value),
+                }
+                for payload in self.swarm_env.payload_manager.payloads
+            ]
+
+        if hasattr(self.swarm_env, "get_drone_statistics"):
+            scene_data["drone_statistics"] = self.swarm_env.get_drone_statistics()
+
+        if self.enable_path_tracing:
+            scene_data["paths"] = {
+                drone_id: [json_safe_convert(pos) for pos in path]
+                for drone_id, path in self.drone_paths.items()
+            }
+
+        self.scene_version += 1
+        self.last_scene_data = scene_data
+        return json_safe_convert(scene_data)
+
+    def _get_environment_data(self) -> Dict[str, Any]:
         """get static environment data"""
-        env_data = {
+        return {
             "bounds": json_safe_convert(self.swarm_env.env_3d.bounds),
             "obstacles": [
                 {
@@ -154,80 +201,12 @@ class ThreeJSVisualizationServer:
                 for target in self.swarm_env.env_3d.targets
             ],
         }
-        return json_safe_convert(env_data)
-
-    def get_current_scene_data(self) -> Dict[str, Any]:
-        """get current scene data for visualization"""
-        # update drone paths if enabled
-        if self.enable_path_tracing:
-            self.update_drone_paths()
-
-        scene_data = {
-            "timestamp": time.time(),
-            "environment": self.get_environment_data(),
-            "drones": [
-                {
-                    "id": str(drone.id),
-                    "position": json_safe_convert(drone.position),
-                    "velocity": json_safe_convert(drone.velocity),
-                    "battery": float(drone.battery),
-                    "active": bool(drone.active),
-                    "carrying_payload": bool(drone.is_carrying_payload()),
-                    "status": str(self.get_drone_status(drone)),
-                }
-                for drone in self.swarm_env.drones
-                if drone.active
-            ],
-            "paths": {
-                drone_id: [json_safe_convert(pos) for pos in path]
-                for drone_id, path in self.drone_paths.items()
-            }
-            if self.enable_path_tracing
-            else {},
-        }
-
-        # add payload data if available
-        if hasattr(self.swarm_env, "payload_manager"):
-            scene_data["payloads"] = [
-                {
-                    "id": str(payload.id),
-                    "pickup_position": json_safe_convert(payload.pickup_position),
-                    "delivery_position": json_safe_convert(payload.delivery_position),
-                    "current_position": json_safe_convert(payload.current_position),
-                    "weight": float(payload.weight),
-                    "status": str(payload.status.value),
-                }
-                for payload in self.swarm_env.payload_manager.payloads
-            ]
-
-        # add drone statistics if available
-        if hasattr(self.swarm_env, "get_drone_statistics"):
-            stats = self.swarm_env.get_drone_statistics()
-
-            # Map drone indices to actual drone IDs for consistency
-            if scene_data["drones"]:
-                drone_id_mapping = {
-                    i: drone["id"] for i, drone in enumerate(scene_data["drones"])
-                }
-
-                # Update per_drone stats with actual drone IDs
-                mapped_per_drone = {}
-                for idx, drone_stats in stats["per_drone"].items():
-                    actual_id = drone_id_mapping.get(idx, str(idx))
-                    mapped_per_drone[actual_id] = drone_stats
-
-                stats["per_drone"] = mapped_per_drone
-
-            scene_data["drone_statistics"] = stats
-
-        # ensure entire scene data is JSON-safe
-        return json_safe_convert(scene_data)
 
     def get_drone_status(self, drone) -> str:
         """get drone status string for visualization"""
         if drone.is_carrying_payload():
             return "carrying"
-        elif drone.battery < 0.3:
+        elif drone.battery < 30:
             return "low_battery"
         else:
             return "normal"
@@ -237,19 +216,14 @@ class ThreeJSVisualizationServer:
         for drone in self.swarm_env.drones:
             if drone.active:
                 drone_id = drone.id
-
-                # initialize path if needed
                 if drone_id not in self.drone_paths:
                     self.drone_paths[drone_id] = []
 
                 current_pos = drone.position.copy()
                 path = self.drone_paths[drone_id]
 
-                # add position if moved significantly
                 if not path or np.linalg.norm(current_pos - np.array(path[-1])) > 0.5:
                     path.append(current_pos.tolist())
-
-                    # limit path length
                     if len(path) > self.max_path_length:
                         path.pop(0)
 
@@ -257,55 +231,58 @@ class ThreeJSVisualizationServer:
         """start real-time updates"""
         if not self.running:
             self.running = True
-            self.update_thread = threading.Thread(target=self.update_loop)
-            self.update_thread.daemon = True
-            self.update_thread.start()
-            print("started real-time updates")
+            self.update_thread = self.socketio.start_background_task(self.update_loop)
 
     def stop_updates(self):
         """stop real-time updates"""
         self.running = False
-        if self.update_thread:
-            self.update_thread.join(timeout=1.0)
-        print("stopped real-time updates")
 
     def update_loop(self):
         """background update loop"""
+        self.swarm_env.reset()
+        logging.info("Initial reset of swarm environment.")
         while self.running:
-            try:
-                scene_data = self.get_current_scene_data()
-                self.socketio.emit("scene_update", scene_data)
-                time.sleep(self.update_interval)
-            except Exception as e:
-                print(f"update loop error: {e}")
-                break
+            self.run_simulation_step()
+            self.socketio.sleep(self.update_interval)
+
+    def run_simulation_step(self):
+        try:
+            actions = self.swarm_env.action_space.sample()
+            obs, reward, done, info = self.swarm_env.step(actions)
+            logging.info(f"Step: {self.swarm_env.current_step}, Reward: {reward}")
+            if hasattr(self.swarm_env, "get_drone_statistics"):
+                logging.info(f"Drone Stats: {self.swarm_env.get_drone_statistics()}")
+
+            if done:
+                logging.info("Episode finished. Resetting environment.")
+                obs = self.swarm_env.reset()
+                logging.info("Environment has been reset.")
+
+            scene_data = self.get_current_scene_data()
+            self.socketio.emit("scene_update", scene_data)
+        except Exception as e:
+            logging.error(f"update loop error: {e}")
 
     def reset_visualization(self):
         """reset visualization state"""
         self.drone_paths.clear()
+        self.scene_version = 0
         self.socketio.emit("reset_scene")
-        print("visualization reset")
 
     def run(self, debug: bool = False, host: str = "0.0.0.0"):
         """start the web server"""
-        # ensure template and static directories exist
         os.makedirs(self.get_template_dir(), exist_ok=True)
         os.makedirs(self.get_static_dir(), exist_ok=True)
 
-        print(f"starting Three.js visualization server...")
-        print(f"open browser to: http://localhost:{self.port}")
-        print("press Ctrl+C to stop")
+        self.start_updates()
 
-        try:
-            self.socketio.run(
-                self.app,
-                host=host,
-                port=self.port,
-                debug=debug,
-                allow_unsafe_werkzeug=True,
-            )
-        finally:
-            self.stop_updates()
+        self.socketio.run(
+            self.app,
+            host=host,
+            port=self.port,
+            debug=debug,
+            allow_unsafe_werkzeug=True,
+        )
 
 
 def create_threejs_server(
@@ -316,28 +293,9 @@ def create_threejs_server(
 ):
     """create Three.js visualization server"""
     try:
-        server = ThreeJSVisualizationServer(
+        return ThreeJSVisualizationServer(
             swarm_env, port, enable_path_tracing, update_interval
         )
-        return server
     except Exception as e:
         print(f"failed to create Three.js server: {e}")
         return None
-
-
-if __name__ == "__main__":
-    # test server
-    from ..environments.payload_delivery_env import PayloadDeliveryEnvironment
-
-    env = PayloadDeliveryEnvironment(
-        num_drones=4, env_bounds=(30, 30, 20), num_payloads=2, enable_realtime_viz=False
-    )
-
-    env.env_3d.add_obstacle([15, 15, 10], radius=3.0)
-    env.env_3d.add_target([10, 10, 15], radius=2.0)
-
-    server = create_threejs_server(env, port=5000)
-    if server:
-        server.run(debug=True)
-    else:
-        print("failed to create Three.js server")

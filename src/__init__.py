@@ -13,8 +13,8 @@ from .core.payload import Payload, PayloadManager, PayloadStatus
 from .environments.swarm_environment import SwarmEnvironment
 from .environments.payload_delivery_env import PayloadDeliveryEnvironment
 from .environments.curriculum_environment import (
-    CurriculumPayloadEnvironment,
-    CurriculumConfig,
+    Curriculum,
+    CurriculumWrapper,
 )
 
 __all__ = [
@@ -25,6 +25,6 @@ __all__ = [
     "PayloadStatus",
     "SwarmEnvironment",
     "PayloadDeliveryEnvironment",
-    "CurriculumPayloadEnvironment",
-    "CurriculumConfig",
+    "Curriculum",
+    "CurriculumWrapper",
 ]

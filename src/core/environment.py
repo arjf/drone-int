@@ -182,6 +182,17 @@ class Environment3D:
                     # Drone reached a target - could trigger rewards in RL
                     pass
 
+    def check_target_reached(self, drone: Drone) -> List[Dict]:
+        """Check if a drone has reached any targets and mark them as reached."""
+        reached_targets = []
+        for target in self.targets:
+            if not target["reached"]:
+                distance = np.linalg.norm(drone.position - target["position"])
+                if distance < target["radius"]:
+                    target["reached"] = True
+                    reached_targets.append(target)
+        return reached_targets
+
     def get_environment_state(self) -> Dict:
         """Get current environment state for monitoring/visualization."""
         return {

@@ -1,3 +1,7 @@
+import eventlet
+
+eventlet.monkey_patch()
+
 """
 Compatibility fixes for different Python versions and dependencies
 
@@ -7,6 +11,7 @@ and dependency versions, ensuring the drone simulation works across environments
 
 import sys
 import warnings
+
 
 def fix_collections_compatibility():
     """
@@ -21,32 +26,13 @@ def fix_collections_compatibility():
         import collections
 
         # If collections doesn't have MutableMapping, add it for compatibility
-        if not hasattr(collections, 'MutableMapping'):
+        if not hasattr(collections, "MutableMapping"):
             collections.MutableMapping = MutableMapping
 
     except ImportError:
         # Python < 3.3, collections.MutableMapping should already exist
         pass
 
-def fix_matplotlib_compatibility():
-    """
-    Fix matplotlib compatibility issues across versions
-    """
-    try:
-        import matplotlib.pyplot as plt
-
-        # Test if new colormaps API is available (matplotlib 3.5+)
-        if not hasattr(plt, 'colormaps'):
-            # Add compatibility layer for older matplotlib versions
-            class ColormapsCompat:
-                def __getitem__(self, name):
-                    return plt.cm.get_cmap(name)
-
-            plt.colormaps = ColormapsCompat()
-
-    except ImportError:
-        # matplotlib not available
-        pass
 
 def suppress_warnings():
     """
@@ -58,6 +44,7 @@ def suppress_warnings():
     # Suppress GTK warnings on headless systems
     warnings.filterwarnings("ignore", message=".*Failed to load shared library.*")
 
+
 def apply_all_fixes():
     """
     Apply all compatibility fixes
@@ -65,8 +52,8 @@ def apply_all_fixes():
     Call this before importing other modules to ensure compatibility
     """
     fix_collections_compatibility()
-    fix_matplotlib_compatibility()
     suppress_warnings()
+
 
 # Auto-apply fixes when module is imported
 apply_all_fixes()

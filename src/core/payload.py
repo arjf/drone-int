@@ -46,7 +46,7 @@ class Payload:
         self.pickup_time = None
         self.delivery_time = None
         self.last_drop_time = (
-            0  # Track when last dropped to prevent immediate re-pickup
+            -10  # Track when last dropped to prevent immediate re-pickup
         )
         self.drop_count = 0  # Number of times dropped
         self.is_broken = False
@@ -342,6 +342,7 @@ class PayloadManager:
                         "position": payload.current_position.copy(),
                     }
                 )
+        return self.completed_deliveries
 
     def get_total_reward(self) -> float:
         """Get total reward from all payloads."""
