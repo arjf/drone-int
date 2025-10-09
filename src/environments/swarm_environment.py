@@ -24,6 +24,7 @@ class SwarmEnvironment(gym.Env):
         self.max_steps = max_steps
         self.num_targets = num_targets
         self.current_step = 0
+        self.env_bounds = env_bounds
 
         self.env_3d = Environment3D(bounds=env_bounds)
         self.drones = []

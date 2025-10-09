@@ -77,6 +77,7 @@ class ThreeJSVisualizationServer:
         self.running = False
         self.scene_version = 0
         self.last_scene_data = {}
+        self.curriculum_info = {}
 
         self.setup_routes()
         self.setup_socketio_events()
@@ -177,6 +178,10 @@ class ThreeJSVisualizationServer:
                 for drone_id, path in self.drone_paths.items()
             }
 
+        # Add curriculum information if available
+        if self.curriculum_info:
+            scene_data["curriculum"] = self.curriculum_info
+
         self.scene_version += 1
         self.last_scene_data = scene_data
         return json_safe_convert(scene_data)
@@ -253,6 +258,9 @@ class ThreeJSVisualizationServer:
             if hasattr(self.swarm_env, "get_drone_statistics"):
                 logging.info(f"Drone Stats: {self.swarm_env.get_drone_statistics()}")
 
+            # Always check for curriculum information every step
+            self.update_curriculum_info(info)
+
             if done:
                 logging.info("Episode finished. Resetting environment.")
                 obs = self.swarm_env.reset()
@@ -263,10 +271,56 @@ class ThreeJSVisualizationServer:
         except Exception as e:
             logging.error(f"update loop error: {e}")
 
+    def update_curriculum_info(self, info):
+        """Update curriculum information from environment"""
+        curriculum_updated = False
+
+        # Try to get curriculum info from the CurriculumWrapper property
+        if hasattr(self.swarm_env, "curriculum_info"):
+            try:
+                curriculum_info = self.swarm_env.curriculum_info
+                if curriculum_info:
+                    self.curriculum_info = curriculum_info
+                    curriculum_updated = True
+                    logging.info(
+                        f"Curriculum updated from wrapper property: {self.curriculum_info}"
+                    )
+            except Exception as e:
+                logging.debug(f"Could not access curriculum_info property: {e}")
+
+        # Fallback: check if curriculum info is in the episode completion info
+        if not curriculum_updated and "curriculum" in info:
+            curriculum_config = info["curriculum"]
+            if hasattr(self.swarm_env, "curriculum"):
+                curriculum = self.swarm_env.curriculum
+                self.curriculum_info = {
+                    "current_stage": curriculum_config.get("name", "Unknown"),
+                    "stage_episodes": getattr(curriculum, "stage_episodes", 0),
+                    "stage_successes": getattr(curriculum, "stage_successes", 0),
+                    "success_rate": (
+                        getattr(curriculum, "stage_successes", 0)
+                        / max(getattr(curriculum, "stage_episodes", 1), 1)
+                    )
+                    * 100,
+                    "episodes_required": curriculum_config.get("episodes_required", 0),
+                    "success_threshold": curriculum_config.get("success_threshold", 0)
+                    * 100,
+                    "description": curriculum_config.get("description", ""),
+                }
+                curriculum_updated = True
+                logging.info(
+                    f"Curriculum updated from episode info: {self.curriculum_info}"
+                )
+
+        # Log if no curriculum found
+        if not curriculum_updated and not self.curriculum_info:
+            logging.debug("No curriculum information available")
+
     def reset_visualization(self):
         """reset visualization state"""
         self.drone_paths.clear()
         self.scene_version = 0
+        self.curriculum_info = {}
         self.socketio.emit("reset_scene")
 
     def run(self, debug: bool = False, host: str = "0.0.0.0"):

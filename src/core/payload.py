@@ -324,6 +324,7 @@ class PayloadManager:
 
     def check_deliveries(self, time_step: int):
         """Check for completed deliveries."""
+        newly_delivered = []
         for payload in self.payloads:
             if (
                 payload.status == PayloadStatus.BEING_CARRIED
@@ -332,6 +333,7 @@ class PayloadManager:
                 payload.status = PayloadStatus.DELIVERED
                 payload.delivery_time = time_step
                 self.completed_deliveries.append(payload)
+                newly_delivered.append(payload)
 
                 # Record successful delivery
                 payload.carrier_history.append(
@@ -342,7 +344,7 @@ class PayloadManager:
                         "position": payload.current_position.copy(),
                     }
                 )
-        return self.completed_deliveries
+        return newly_delivered
 
     def get_total_reward(self) -> float:
         """Get total reward from all payloads."""

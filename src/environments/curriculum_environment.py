@@ -55,6 +55,28 @@ class CurriculumWrapper:
         self.env = env
         self.curriculum = curriculum
 
+    @property
+    def curriculum_info(self):
+        """Get current curriculum information for external access."""
+        if self.curriculum:
+            stage_config = self.curriculum.get_current_stage_config()
+            return {
+                "current_stage": stage_config.get("name", "Unknown"),
+                "stage_episodes": self.curriculum.stage_episodes,
+                "stage_successes": self.curriculum.stage_successes,
+                "success_rate": (
+                    self.curriculum.stage_successes
+                    / max(self.curriculum.stage_episodes, 1)
+                )
+                * 100
+                if self.curriculum.stage_episodes > 0
+                else 0,
+                "episodes_required": stage_config.get("episodes_required", 0),
+                "success_threshold": stage_config.get("success_threshold", 0) * 100,
+                "description": stage_config.get("description", ""),
+            }
+        return None
+
     def reset(self, seed: int = None) -> np.ndarray:
         """Reset the environment and advance the curriculum if needed."""
         if self.curriculum.should_advance_stage():

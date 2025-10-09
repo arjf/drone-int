@@ -67,6 +67,7 @@ class DroneVisualizer {
 
     this.preloadDroneModelStates(() => {
       this.setupWebSocket();
+      this.create3DLegend();
       this.startRenderLoop();
 
       // Hide loading overlay
@@ -844,6 +845,9 @@ class DroneVisualizer {
       deliveredPayloads;
     document.getElementById("update-rate").textContent =
       `${this.fps.toFixed(1)} Hz`;
+
+    // Update curriculum information
+    this.updateCurriculumInfo(data);
   }
 
   updateDroneStatistics(data) {
@@ -943,6 +947,51 @@ class DroneVisualizer {
     }
   }
 
+  updateCurriculumInfo(data) {
+    const curriculumPanel = document.getElementById("curriculum-panel");
+    if (!curriculumPanel) return;
+
+    // Always show the curriculum panel
+    curriculumPanel.style.display = "block";
+
+    if (data.curriculum) {
+      const curriculum = data.curriculum;
+
+      // Update curriculum stage info
+      document.getElementById("curriculum-stage").textContent =
+        curriculum.current_stage || "N/A";
+
+      // Update progress
+      const progress = `${curriculum.stage_episodes || 0}/${curriculum.episodes_required || 0}`;
+      document.getElementById("curriculum-progress").textContent = progress;
+
+      // Update success rate
+      const successRate = (curriculum.success_rate || 0).toFixed(1);
+      document.getElementById("curriculum-success-rate").textContent =
+        `${successRate}%`;
+
+      // Update episodes
+      document.getElementById("curriculum-episodes").textContent =
+        curriculum.stage_episodes || 0;
+
+      // Update progress bar
+      const progressPercent =
+        curriculum.episodes_required > 0
+          ? (curriculum.stage_episodes / curriculum.episodes_required) * 100
+          : 0;
+      const progressFill = document.getElementById("curriculum-progress-fill");
+      progressFill.style.width = `${Math.min(progressPercent, 100)}%`;
+    } else {
+      // Show placeholder data when no curriculum is active
+      document.getElementById("curriculum-stage").textContent = "None Active";
+      document.getElementById("curriculum-progress").textContent = "0/0";
+      document.getElementById("curriculum-success-rate").textContent = "0%";
+      document.getElementById("curriculum-episodes").textContent = "0";
+      const progressFill = document.getElementById("curriculum-progress-fill");
+      progressFill.style.width = "0%";
+    }
+  }
+
   setupEventListeners() {
     // Simulation controls
     document.getElementById("start-btn")?.addEventListener("click", () => {
@@ -996,6 +1045,196 @@ class DroneVisualizer {
     document.getElementById("side-view")?.addEventListener("click", () => {
       this.setCameraView("side");
     });
+  }
+
+  create3DLegend() {
+    console.log("Creating 3D legend...");
+
+    // Create legend scenes and renderers
+    this.legendScenes = {};
+    this.legendRenderers = {};
+    this.legendCameras = {};
+
+    // Create legend items
+    this.createLegendItem("legend-normal-drone", "normal-drone");
+    this.createLegendItem("legend-carrying-drone", "carrying-drone");
+    this.createLegendItem("legend-pickup-point", "pickup-point");
+    this.createLegendItem("legend-delivery-point", "delivery-point");
+    this.createLegendItem("legend-payload", "payload");
+
+    // Start animation loop for legend items
+    this.animateLegend();
+  }
+
+  createLegendItem(containerId, itemType) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    // Create mini scene
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x1a1a1a);
+
+    // Create mini camera
+    const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+    camera.position.set(2, 2, 2);
+    camera.lookAt(0, 0, 0);
+
+    // Create mini renderer
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(40, 40);
+    renderer.setClearColor(0x1a1a1a, 1);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    // Add lighting
+    const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+    scene.add(ambientLight);
+
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    directionalLight.position.set(3, 3, 3);
+    directionalLight.castShadow = true;
+    directionalLight.shadow.mapSize.width = 256;
+    directionalLight.shadow.mapSize.height = 256;
+    scene.add(directionalLight);
+
+    // Create the appropriate 3D object based on type
+    let object;
+    switch (itemType) {
+      case "normal-drone":
+        object = this.createLegendDrone(0x0066ff, 0.15); // Blue, stationary
+        break;
+      case "carrying-drone":
+        object = this.createLegendDrone(0xff8000, 0.15); // Orange, stationary
+        break;
+      case "pickup-point":
+        object = this.createLegendCube(0xffcc00, 0.3); // Yellow cube
+        break;
+      case "delivery-point":
+        object = this.createLegendCube(0x00ccff, 0.3); // Cyan cube
+        break;
+      case "payload":
+        object = this.createLegendSphere(0xcc6600, 0.2); // Brown sphere
+        break;
+    }
+
+    if (object) {
+      scene.add(object);
+      // Set stationary 45-degree angle for drones
+      if (itemType === "normal-drone" || itemType === "carrying-drone") {
+        object.rotation.set(-Math.PI / 8, Math.PI / 4, 0); // 45-degree angled view
+      } else {
+        object.rotation.y = Math.PI / 4; // Nice viewing angle for other objects
+      }
+    }
+
+    // Store references
+    this.legendScenes[itemType] = scene;
+    this.legendRenderers[itemType] = renderer;
+    this.legendCameras[itemType] = camera;
+
+    // Add canvas to container
+    container.appendChild(renderer.domElement);
+  }
+
+  createLegendDrone(color, scale = 0.1) {
+    let droneObject;
+
+    if (this.droneModelStates && this.droneModelStates.normal) {
+      // Use scaled GLTF model
+      droneObject = this.droneModelStates.normal.clone();
+      droneObject.scale.setScalar(scale);
+
+      // Update material color
+      droneObject.traverse((child) => {
+        if (child.isMesh && child.material) {
+          const material = child.material.clone();
+          material.color.setHex(color);
+          child.material = material;
+        }
+      });
+    } else {
+      // Fallback geometric drone
+      droneObject = new THREE.Group();
+
+      // Main body
+      const bodyGeometry = new THREE.CylinderGeometry(
+        0.3 * scale,
+        0.3 * scale,
+        0.2 * scale,
+        12,
+      );
+      const bodyMaterial = new THREE.MeshLambertMaterial({ color: color });
+      const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+      body.castShadow = true;
+      droneObject.add(body);
+
+      // Propellers
+      const propellerPositions = [
+        [0.4 * scale, 0.1 * scale, 0.4 * scale],
+        [-0.4 * scale, 0.1 * scale, 0.4 * scale],
+        [0.4 * scale, 0.1 * scale, -0.4 * scale],
+        [-0.4 * scale, 0.1 * scale, -0.4 * scale],
+      ];
+
+      propellerPositions.forEach((pos) => {
+        const propGeometry = new THREE.CylinderGeometry(
+          0.15 * scale,
+          0.15 * scale,
+          0.05 * scale,
+          8,
+        );
+        const propMaterial = new THREE.MeshLambertMaterial({ color: 0xcccccc });
+        const propeller = new THREE.Mesh(propGeometry, propMaterial);
+        propeller.position.set(...pos);
+        propeller.castShadow = true;
+        droneObject.add(propeller);
+      });
+    }
+
+    return droneObject;
+  }
+
+  createLegendCube(color, size = 0.3) {
+    const geometry = new THREE.BoxGeometry(size, size, size);
+    const material = new THREE.MeshLambertMaterial({ color: color });
+    const cube = new THREE.Mesh(geometry, material);
+    cube.castShadow = true;
+    return cube;
+  }
+
+  createLegendSphere(color, radius = 0.2) {
+    const geometry = new THREE.SphereGeometry(radius, 12, 12);
+    const material = new THREE.MeshLambertMaterial({ color: color });
+    const sphere = new THREE.Mesh(geometry, material);
+    sphere.castShadow = true;
+    return sphere;
+  }
+
+  animateLegend() {
+    // Render legend items without rotation (stationary)
+    Object.keys(this.legendScenes).forEach((itemType) => {
+      const scene = this.legendScenes[itemType];
+      const renderer = this.legendRenderers[itemType];
+      const camera = this.legendCameras[itemType];
+
+      if (scene && renderer && camera) {
+        // Keep drones stationary, only rotate non-drone objects
+        scene.traverse((object) => {
+          if (object.isGroup || (object.isMesh && object !== scene.ground)) {
+            // Only rotate non-drone objects
+            if (itemType !== "normal-drone" && itemType !== "carrying-drone") {
+              object.rotation.y += 0.01;
+            }
+          }
+        });
+
+        // Render the mini scene
+        renderer.render(scene, camera);
+      }
+    });
+
+    // Continue animation
+    requestAnimationFrame(() => this.animateLegend());
   }
 
   setCameraView(viewType) {
@@ -1126,6 +1365,16 @@ class DroneVisualizer {
       this.scene.remove(pathObject);
     }
     this.dronePaths.clear();
+
+    // Clean up legend renderers
+    if (this.legendRenderers) {
+      Object.values(this.legendRenderers).forEach((renderer) => {
+        renderer.dispose();
+      });
+      this.legendRenderers = {};
+    }
+    this.legendScenes = {};
+    this.legendCameras = {};
 
     // Cancel animation frames
     if (this.animationId) {

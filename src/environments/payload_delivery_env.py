@@ -367,43 +367,72 @@ class PayloadDeliveryEnvironment(SwarmEnvironment):
                     self._drop_payload(drone, payload_id)
 
     def apply_enhanced_swarm_behaviors(self):
-        """Enhanced swarm behaviors including payload coordination."""
+        """Enhanced swarm behaviors using intelligent behavior system."""
         for drone in self.drones:
             if not drone.active:
                 continue
 
-            separation_force = drone.get_separation_force() * 1.5
-            cohesion_force = drone.get_cohesion_force() * 0.8
-            alignment_force = drone.get_alignment_force() * 1.0
-            payload_force = self.get_payload_seeking_force(drone)
-            coordination_force = self.get_coordination_force(drone)
-            delivery_force = self.get_delivery_force(drone)
+            # Create environment context for behavior system
+            environment_context = {
+                "obstacles": self._get_obstacle_positions_for_drone(drone),
+                "available_payloads": self._get_available_payloads(),
+                "payloads": self.payload_manager.payloads,
+                "other_drones": [d for d in self.drones if d.id != drone.id],
+                "environment_bounds": self.env_bounds,
+            }
 
-            total_force = (
-                separation_force
-                + cohesion_force
-                + alignment_force
-                + payload_force
-                + coordination_force
-                + delivery_force
+            # Update behavior based on context
+            drone.update_behavior(environment_context)
+
+            # Execute current behavior
+            drone.execute_behavior()
+
+    def _get_obstacle_positions_for_drone(self, drone: Drone) -> List[np.ndarray]:
+        """Get obstacle positions visible to a specific drone."""
+        obstacles = []
+
+        # Add environment boundaries as obstacles
+        bounds = self.env_bounds
+        wall_thickness = 2.0
+
+        # Check if drone is near boundaries
+        if drone.position[0] < 10:  # Near left wall
+            obstacles.append(
+                np.array([-wall_thickness, drone.position[1], drone.position[2]])
             )
-            drone.apply_force(total_force)
+        if drone.position[0] > bounds[0] - 10:  # Near right wall
+            obstacles.append(
+                np.array(
+                    [bounds[0] + wall_thickness, drone.position[1], drone.position[2]]
+                )
+            )
+        if drone.position[1] < 10:  # Near front wall
+            obstacles.append(
+                np.array([drone.position[0], -wall_thickness, drone.position[2]])
+            )
+        if drone.position[1] > bounds[1] - 10:  # Near back wall
+            obstacles.append(
+                np.array(
+                    [drone.position[0], bounds[1] + wall_thickness, drone.position[2]]
+                )
+            )
 
-    def get_payload_seeking_force(self, drone: Drone) -> np.ndarray:
-        """Calculate force to seek nearest available payload."""
-        if drone.is_carrying_payload():
-            return np.zeros(3)
+        # Add other drones as dynamic obstacles
+        for other_drone in self.drones:
+            if other_drone.id != drone.id and other_drone.active:
+                distance = np.linalg.norm(drone.position - other_drone.position)
+                if distance < 15.0:  # Only consider nearby drones
+                    obstacles.append(other_drone.position.copy())
 
-        nearest_payload = self._get_nearest_payload(drone.position)
-        if nearest_payload:
-            distance = np.linalg.norm(drone.position - nearest_payload.current_position)
-            if distance > 0:
-                direction = (
-                    nearest_payload.current_position - drone.position
-                ) / distance
-                force_magnitude = min(2.0, 10.0 / distance)
-                return direction * force_magnitude
-        return np.zeros(3)
+        return obstacles
+
+    def _get_available_payloads(self) -> List:
+        """Get list of available payloads for pickup."""
+        return [
+            payload
+            for payload in self.payload_manager.payloads
+            if payload.status == PayloadStatus.WAITING
+        ]
 
     def _get_nearest_payload(self, position: np.ndarray) -> Optional[Payload]:
         """Get the nearest waiting payload."""
@@ -420,28 +449,46 @@ class PayloadDeliveryEnvironment(SwarmEnvironment):
             key=lambda p: np.linalg.norm(position - p.current_position),
         )
 
-    def get_coordination_force(self, drone: Drone) -> np.ndarray:
-        """Calculate force to coordinate with other drones for heavy payloads."""
-        if drone.is_carrying_payload():
-            return np.zeros(3)
+    def initiate_coordination_for_heavy_payload(self, payload, requesting_drone: Drone):
+        """Initiate coordination for heavy payload pickup."""
+        required_drones = max(
+            1, int(np.ceil(payload.weight / requesting_drone.max_payload_weight))
+        )
 
-        for payload in self.payload_manager.payloads:
+        if required_drones <= 1:
+            return  # No coordination needed
+
+        # Find nearby capable drones
+        nearby_drones = []
+        for drone in self.drones:
             if (
-                payload.status == PayloadStatus.WAITING
-                and payload.weight > drone.max_payload_weight
+                drone.id != requesting_drone.id
+                and drone.active
+                and not drone.is_carrying_payload()
+                and np.linalg.norm(drone.position - payload.pickup_position) < 20.0
             ):
-                nearby_seekers = self._get_nearby_seekers(drone, payload)
-                required_drones = int(
-                    np.ceil(payload.weight / drone.max_payload_weight)
-                )
-                if len(nearby_seekers) >= required_drones - 1:
-                    distance = np.linalg.norm(drone.position - payload.current_position)
-                    if distance > 0:
-                        direction = (
-                            payload.current_position - drone.position
-                        ) / distance
-                        return direction * 1.5
-        return np.zeros(3)
+                nearby_drones.append(drone)
+
+        # Send coordination requests
+        if len(nearby_drones) >= required_drones - 1:
+            coordination_id = f"coord_{payload.id}_{int(time.time())}"
+
+            for i, drone in enumerate(nearby_drones[: required_drones - 1]):
+                # Calculate formation offset
+                angle = (i + 1) * 2 * np.pi / required_drones
+                offset = np.array([3.0 * np.cos(angle), 3.0 * np.sin(angle), 0])
+
+                coord_request = {
+                    "type": "coordination_request",
+                    "coordination_id": coordination_id,
+                    "payload_id": payload.id,
+                    "target_position": (payload.pickup_position + offset).tolist(),
+                    "leader_id": requesting_drone.id,
+                    "required_drones": required_drones,
+                    "timestamp": time.time(),
+                }
+
+                drone.receive_message(coord_request)
 
     def _get_nearby_seekers(self, drone: Drone, payload: Payload) -> List[Drone]:
         """Get nearby drones seeking the same payload."""
@@ -652,3 +699,63 @@ class PayloadDeliveryEnvironment(SwarmEnvironment):
                 / max(1, sum(stats["attempts"] for stats in self.drone_stats.values()))
             ),
         }
+
+    def reconfigure(self, stage_config: Dict):
+        """Reconfigure environment for curriculum learning stage."""
+        # Update environment bounds if specified
+        if "env_bounds" in stage_config:
+            self.env_bounds = stage_config["env_bounds"]
+            self.env_3d.bounds = self.env_bounds
+            self.target_altitude = self.env_bounds[2] * 0.6
+
+        # Update max steps
+        if "max_steps" in stage_config:
+            self.max_steps = stage_config["max_steps"]
+
+        # Update payload configuration
+        if "num_payloads" in stage_config:
+            self.num_payloads = stage_config["num_payloads"]
+
+        if "payload_weight_range" in stage_config:
+            self.payload_weight_range = stage_config["payload_weight_range"]
+
+        # Clear existing payloads and create new ones
+        self.payload_manager.reset()
+        for _ in range(self.num_payloads):
+            payload = self.payload_manager.create_random_payload(
+                env_bounds=np.array(self.env_bounds),
+                min_weight=self.payload_weight_range[0],
+                max_weight=self.payload_weight_range[1],
+            )
+
+        # Reset drone positions for new environment size
+        for drone in self.drones:
+            if hasattr(self.env_3d, "sample_random_position"):
+                drone.position = self.env_3d.sample_random_position(min_height=2.0)
+            else:
+                # Fallback random positioning
+                drone.position = np.array(
+                    [
+                        np.random.uniform(2, self.env_bounds[0] - 2),
+                        np.random.uniform(2, self.env_bounds[1] - 2),
+                        np.random.uniform(2, min(10, self.env_bounds[2] - 2)),
+                    ]
+                )
+            drone.velocity = np.zeros(3)
+
+        # Reset environment state
+        self.current_step = 0
+        self._reset_drone_stats()
+
+    def _reset_drone_stats(self):
+        """Reset drone statistics for new episode or stage."""
+        self.drone_stats = {}
+        for drone in self.drones:
+            self.drone_stats[drone.id] = {
+                "deliveries": 0,
+                "attempts": 0,
+                "success_rate": 0.0,
+                "total_delivery_time": 0.0,
+                "avg_delivery_time": 0.0,
+                "current_pickup_time": None,
+            }

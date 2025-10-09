@@ -192,7 +192,12 @@ def main():
     parser.add_argument(
         "--hidden_dim", type=int, default=128, help="Hidden layer dimension"
     )
-    parser.add_argument('--save_dir', type=str, default='./results/mappo_results', help='Directory to save results')
+    parser.add_argument(
+        "--save_dir",
+        type=str,
+        default="./results/mappo_results",
+        help="Directory to save results",
+    )
 
     args = parser.parse_args()
 
@@ -331,19 +336,19 @@ def main():
     model_path = os.path.join(args.save_dir, f"mappo_agents_{timestamp}")
     trainer.save_agents(model_path)
 
-        # Save training plots
+    # Save training plots
 
-        progress_plot_path = os.path.join(args.save_dir, f"training_progress_{timestamp}.png")
+    progress_plot_path = os.path.join(
+        args.save_dir, f"training_progress_{timestamp}.png"
+    )
 
-        analytics.plot_training_progress(save_path=progress_plot_path)
+    analytics.plot_training_progress(save_path=progress_plot_path)
 
+    # Save delivery paths
 
+    paths_plot_path = os.path.join(args.save_dir, f"delivery_paths_{timestamp}.png")
 
-        # Save delivery paths
-
-        paths_plot_path = os.path.join(args.save_dir, f"delivery_paths_{timestamp}.png")
-
-        analytics.plot_delivery_paths(save_path=paths_plot_path)
+    analytics.plot_delivery_paths(save_path=paths_plot_path)
 
     # Save configuration
     config = {
